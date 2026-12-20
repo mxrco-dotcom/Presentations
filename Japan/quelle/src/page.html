@@ -23,6 +23,7 @@ body{font-family:var(--b);color:var(--ink)}
 #bg:after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 70% 45%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,0) 60%,rgba(120,100,70,.06))}
 #rules{position:absolute;inset:calc(-1*var(--ey)) calc(-1*var(--ex));pointer-events:none;background-image:repeating-linear-gradient(90deg,transparent 0 119px,rgba(24,24,28,.045) 119px 120px)}
 #gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#veil{position:absolute;left:calc(-1*var(--ex));top:calc(-1*var(--ey));bottom:calc(-1*var(--ey));width:calc(1260px + var(--ex));z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(244,240,232,.9) 0,rgba(244,240,232,.82) 52%,rgba(244,240,232,.45) 76%,rgba(244,240,232,0) 100%)}
 #calls{position:absolute;inset:0;pointer-events:none;z-index:4}
 .call{position:absolute;inset:0}
 .call svg{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible}
@@ -42,6 +43,7 @@ footer{position:absolute;left:calc(-1*var(--ex));right:calc(-1*var(--ex));bottom
 .kanji small{display:block;margin-top:18px;font:700 17px/1.35 var(--b);letter-spacing:.16em;color:var(--mut);text-align:center;text-transform:uppercase;white-space:nowrap}
 .kanji small em{display:block;font-style:normal;letter-spacing:.04em;text-transform:none;font-weight:500;color:var(--ink);font-size:20px}
 .kick{position:absolute;font:700 22px/1 var(--b);letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+.ln-m-mask{padding:.26em .1em .26em;margin:-.26em -.1em -.26em}
 .h{position:absolute;font-family:var(--h);font-weight:900;line-height:1.04;letter-spacing:-.01em}
 .cap{position:absolute;font:500 30px/1.35 var(--b);color:var(--mut)}
 .acc{color:var(--acc)}
@@ -127,6 +129,7 @@ svg .sr{fill:none;stroke:var(--acc);stroke-width:3.4;stroke-linecap:round;stroke
   <div id="bg"></div>
   <div id="rules"></div>
   <canvas id="gl"></canvas>
+  <div id="veil"></div>
   <div id="calls"></div>
 __SLIDES__
   <div id="pg"><b>01</b></div>

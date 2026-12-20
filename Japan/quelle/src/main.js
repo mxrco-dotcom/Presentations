@@ -101,7 +101,7 @@ const SC = {
   tokyo:  {tgt: at(139.76, 35.7, .045), d: .42, az: 138, el: 16, dx: 450, focus: 'tokyo', calls: 'tokyo'},
   train:  {d: .13, az: 150, el: 12, dx: 560, dy: 60, focus: 'train', follow: 1},
   temple: {tgt: at(135.72, 35.33, .018), d: .26, az: 122, el: 22, dx: 450, focus: 'temple', calls: 'temple'},
-  rice:   {tgt: at(139.05, 37.75, .006), d: .24, az: 100, el: 32, dx: 450, focus: 'rice'},
+  rice:   {tgt: at(139.66, 37.5, .006), d: .27, az: 100, el: 32, dx: 450, focus: 'rice'},
   reise:  {d: .62, az: 150, el: 30, dx: 420, dy: -110, focus: null, follow: 1},
   fazit:  {tgt: [.08, 0, -.06], d: 3.9, az: 104, el: 58, dx: 600, focus: null},
   danke:  {tgt: [.08, 0, -.06], d: 3.5, az: 96, el: 52, dx: 470, focus: null, spin: 1},
@@ -128,7 +128,7 @@ function setScene(name, dur = 1.8) {
 // ---------------- callouts anchored to 3D points ----------------
 const CALLS = {
   islands: [['Hokkaido', at(142.8, 43.5, .02), [-150, -20]], ['Honshu', at(139.6, 37.6, .02), [110, 30]], ['Shikoku', at(133.5, 33.7, .01), [60, 90]], ['Kyushu', at(130.8, 32.6, .01), [-110, 60]]],
-  plates: [['Eurasische Platte', at(133.2, 37.2, -.04), [-60, -70]], ['Nordamerikanische Platte', at(141.6, 41.6, -.04), [-200, -80]], ['Pazifische Platte', at(144.6, 36.2, -.04), [-180, 70]], ['Philippinische Platte', at(136.5, 31.8, -.04), [90, 70]]],
+  plates: [['Eurasische Platte', at(133.2, 37.2, -.04), [-60, -70]], ['Nordamerikanische Platte', at(141.6, 41.6, -.04), [-200, -80]], ['Pazifische Platte', at(143.4, 33.6, -.04), [-40, -150]], ['Philippinische Platte', at(136.5, 31.8, -.04), [90, 70]]],
   tokyo: [['Tokyo Skytree · 634 m', null, [70, -70], 'sky']],
   temple: [['Torii', null, [-90, -60], 'torii'], ['Pagode', null, [80, -70], 'pagoda']],
 };
@@ -150,7 +150,7 @@ function showCalls(key) {
     gsap.set(el, {opacity: 1});
     gsap.fromTo(c.dot, {scale: 0}, {scale: 1, duration: .5, ease: 'back.out(2.4)', delay: d});
     gsap.fromTo(c, {k: 0}, {k: 1, duration: .7, ease: 'power2.inOut', delay: d + .15});
-    gsap.fromTo(c.lab, {clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0% 0 0)', duration: .7, ease: 'expo.out', delay: d + .6});
+    gsap.fromTo(c.lab, {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .7, ease: 'expo.out', delay: d + .6});
   });
 }
 function drawCalls() {
@@ -182,7 +182,7 @@ const camT = new THREE.Vector3(), camP = new THREE.Vector3();
 function drawFrame(t, dt) {
   if (C.spin) C.az += C.spin * dt * 4;
   if (trainAuto) { trainU += dt * .018 * (curScene === 'train' ? .35 : 1); if (trainU > .97) trainU = .02; }
-  placeTrain(trainU);
+  placeTrain(trainU); if (world.userData.tick) world.userData.tick(t);
   // camera target (optionally following the train)
   camT.set(C.tx, C.ty, C.tz);
   if (C.follow > 0) { const p = T.curve.getPointAt(Math.min(trainU, 1)); camT.lerp(p, C.follow); }
@@ -241,16 +241,16 @@ function buildIn(s) {
     const c = el.classList;
     if (c.contains('a-kanji')) {
       const ch = $$('.kc', el);
-      tl.fromTo(ch, {clipPath: 'inset(0 0 100% 0)', y: -24, scale: 1.08}, {clipPath: 'inset(0 0 0% 0)', y: 0, scale: 1, duration: 1.1, ease: 'expo.out', stagger: .14}, t);
+      tl.fromTo(ch, {clipPath: 'inset(-20% -10% 100% -10%)', y: -24, scale: 1.08}, {clipPath: 'inset(-20% -10% -20% -10%)', y: 0, scale: 1, duration: 1.1, ease: 'expo.out', stagger: .14}, t);
       const sm = $('small', el); if (sm) tl.fromTo(sm, {opacity: 0, x: -14}, {opacity: 1, x: 0, duration: .8, ease: 'expo.out'}, t + .4);
       t += .1;
     }
-    else if (c.contains('a-wipe')) { tl.fromTo(el, {clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0% 0 0)', duration: .8, ease: 'expo.out'}, t); t += .08; }
+    else if (c.contains('a-wipe')) { tl.fromTo(el, {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .8, ease: 'expo.out'}, t); t += .08; }
     else if (c.contains('a-split')) { const sp = splits.get(el); const n = sp.chars.length;
-      tl.fromTo(sp.chars, {yPercent: 110, rotate: 4}, {yPercent: 0, rotate: 0, duration: 1.05, ease: 'expo.out', stagger: Math.min(.035, .5 / n)}, t); t += .14; }
+      tl.fromTo(sp.chars, {yPercent: 145, rotate: 4}, {yPercent: 0, rotate: 0, duration: 1.05, ease: 'expo.out', stagger: Math.min(.035, .5 / n)}, t); t += .14; }
     else if (c.contains('a-up')) { tl.fromTo(el, {y: 40, opacity: 0}, {y: 0, opacity: 1, duration: .9, ease: 'expo.out'}, t); counts(tl, el, t); t += .1; }
     else if (c.contains('a-row')) { tl.fromTo(el.children[0], {y: 30, opacity: 0}, {y: 0, opacity: 1, duration: .8, ease: 'expo.out'}, t)
-        .fromTo(el.children[1], {clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'expo.out'}, t + .06)
+        .fromTo(el.children[1], {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .9, ease: 'expo.out'}, t + .06)
         .fromTo($('.ln', el), {scaleX: 0}, {scaleX: 1, duration: 1.1, ease: 'expo.inOut'}, t)
         .fromTo($('em', el), {opacity: 0, x: -16}, {opacity: 1, x: 0, duration: .7, ease: 'expo.out'}, t + .3);
       t += .08; }

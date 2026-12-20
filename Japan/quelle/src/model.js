@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {P, EXT, COAST, PLATES, SEAMS, PLACES, ROUTE} from './geo.js';
+import {buildDetail} from './detail.js';
 
 // ---------- helpers ----------
 let seed = 7;
@@ -63,8 +64,15 @@ function sdCoast(x, z) {
   const d = Math.sqrt(best);
   return inside ? d : -d;
 }
+export function sdPoly(pl, x, z) { let best = 1e9, ins = false;
+  for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, zi] = pl[i], [xj, zj] = pl[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins;
+    const dx = xj - xi, dz = zj - zi, t = Math.max(0, Math.min(1, ((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz))); best = Math.min(best, (xi + t * dx - x) ** 2 + (zi + t * dz - z) ** 2); }
+  return ins ? Math.sqrt(best) : -Math.sqrt(best); }
+// Lake Biwa (simplified outline)
+export const LAKES = [[[136.0,35.52],[136.12,35.46],[136.21,35.36],[136.14,35.22],[136.02,35.1],[135.93,35.0],[135.87,35.02],[135.93,35.13],[135.97,35.28],[135.95,35.42]].map(([lo, la]) => P(lo, la))];
 const gauss = (x, z, [cx, cz], r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
-const ALPS = P(137.6, 36.2), HOKK = P(142.8, 43.6), TOHOKU = P(140.8, 39.5), FUJI = P(...PLACES.fuji);
+const ALPS = P(137.6, 36.2), HOKK = P(142.8, 43.6), TOHOKU = P(140.8, 39.5), FUJI = P(...PLACES.fuji), RICEP = P(...PLACES.niigata);
 const TERR = 0.0042; // paper layer thickness
 export function height(x, z) {
   const sd = sdCoast(x, z);
@@ -73,7 +81,9 @@ export function height(x, z) {
   let h = .0034 + sstep(0, .06, sd) * (.004 + .03 * Math.pow(m, 2.2));
   h += .028 * gauss(x, z, ALPS, .12) * m + .012 * gauss(x, z, HOKK, .1) * m + .01 * gauss(x, z, TOHOKU, .12) * m;
   h = Math.max(.0034, h * (1 - .75 * gauss(x, z, FUJI, .07))); // flat base around Fuji, mountain is a separate model
+  h = Math.max(.0034, h * (1 - .93 * gauss(x, z, RICEP, .08))); // flat plain for the rice fields
   h = Math.min(h, .003 + sd * 1.1); // gentle coasts
+  for (const l of LAKES) { const ls = sdPoly(l, x, z); if (ls > -.012) h = Math.min(h, .0022 + Math.max(0, -ls) * .25); }
   // soft terraces: stacked paper sheets
   const q = h / TERR, f = q - Math.floor(q);
   return (Math.floor(q) + sstep(.72, 1, f)) * TERR;
@@ -102,7 +112,7 @@ export function buildJapan() {
   for (const k in PLATES) { mat('plateCap_' + k, {color: PLATES[k].col, roughness: .9}); mat('plateSide_' + k, {color: PLATES[k].col, map: strata, roughness: .95}); }
   mat('magma', {color: '#E2552B', emissive: '#E2552B', emissiveIntensity: 1.2, roughness: .5});
   mat('arrow', {color: '#B23F0E', roughness: .5});
-  mat('fujiRock', {vertexColors: true, roughness: .85, map: paper});
+  mat('fujiRock', {vertexColors: true, roughness: .85, map: paper, emissive: '#ffffff', emissiveIntensity: .1});
   mat('cloud', {color: '#FFFFFF', roughness: 1, transparent: true, opacity: .85, depthWrite: true}); M.cloud.userData.o0 = .85;
   const win = tex(64, 256, (g, w, h) => { g.fillStyle = '#8796A3'; g.fillRect(0, 0, w, h);
     for (let y = 4; y < h; y += 9) for (let x = 3; x < w; x += 8) { g.fillStyle = rnd() < .25 ? '#F3D98B' : (rnd() < .5 ? '#C9D6DF' : '#A9BAC6'); g.fillRect(x, y, 5, 6); } }, [1, 1]);
@@ -358,7 +368,7 @@ export function buildJapan() {
     mergeGroup(LN, 'temple_lanterns');
     // sakura trees
     const blos = [[], []], trunks = [];
-    for (let i = 0; i < 34; i++) { const a = rr(0, 6.28), r = rr(.026, .05), x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > .015 && z > -.01) continue;
+    for (let i = 0; i < 34; i++) { const a = rr(0, 6.28), r = rr(.026, .05), x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > .015 && z > -.01) continue; if (Math.hypot(x + .031, z - .021) < .017) continue;
       const th = rr(.004, .007), tg2 = new THREE.CylinderGeometry(.0004, .0007, th, 6); tg2.translate(x, .002 + th / 2, z); trunks.push(tg2);
       for (let k = 0; k < 6; k++) { const g = new THREE.IcosahedronGeometry(rr(.0022, .0036), 1); g.translate(x + rr(-.003, .003), .002 + th + rr(-.0005, .0025), z + rr(-.003, .003)); blos[k % 2].push(g); } }
     mesh('temple_trunks', mergeGeometries(trunks), M.bark, T); mesh('temple_blossom', mergeGeometries(blos[0]), M.blossom, T); mesh('temple_blossom2', mergeGeometries(blos[1]), M.blossom2, T);
@@ -390,6 +400,8 @@ export function buildJapan() {
   for (let i = 0; i < 520; i++) pd.push({x: rr(-1, 1), y: rr(.02, .32), z: rr(-.8, .8), s: rr(.6, 1.4), r: rr(0, 6), v: rr(.6, 1.4)});
   petals.userData.pd = pd; root.add(petals);
 
-  root.userData = {train, curve, petals, water, cloud: fuji.getObjectByName('fuji_clouds'), terrain};
+  const tick = buildDetail(root, {land, fuji, tokyo, train, temple, rice});
+  root.userData = {train, curve, petals, water, cloud: fuji.getObjectByName('fuji_clouds'), terrain, tick};
   return root;
 }
+export {M, mat, tex, mesh, mergeGroup, rr, rnd, fbm, sstep, sdCoast};
