@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Japan</title>
+<meta name="claude:search" content="Animierte Präsentation über Japan mit 13 Folien: Inselstaat, Fuji, Erdbeben, Tokio, Shinkansen, Schreine, Reis, eine Reise von Tokio nach Kyoto und Fazit. Ein 3D-Papiermodell von Japan wie ein Pop-up-Buch, die Kamera fliegt zu jeder Sehenswürdigkeit, ein Pinselstrich wischt zwischen den Folien. Heller Washi-Papier-Hintergrund, Tusche-Schwarz, jede Folie hat ihre eigene traditionelle japanische Farbe; Weiterklicken per Tippen, Wischen oder Pfeiltasten.">
+<meta name="description" content="Präsentation über Japan mit einem 3D-Papiermodell und Motion-Design-Animationen.">
+<style>
+@font-face{font-family:'MinE';src:url(data:font/woff2;base64,__MINB__) format('woff2');font-weight:900;font-display:block}
+@font-face{font-family:'MinE';src:url(data:font/woff2;base64,__MIN7__) format('woff2');font-weight:700;font-display:block}
+@font-face{font-family:'GotE';src:url(data:font/woff2;base64,__GOTM__) format('woff2');font-weight:500;font-display:block}
+@font-face{font-family:'GotE';src:url(data:font/woff2;base64,__GOTB__) format('woff2');font-weight:700;font-display:block}
+@font-face{font-family:'GotE';src:url(data:font/woff2;base64,__GOTK__) format('woff2');font-weight:900;font-display:block}
+:root{--paper:#F4F0E8;--ink:#18181C;--mut:#5A5650;--line:rgba(24,24,28,.14);--h:'MinE','Hiragino Mincho ProN',serif;--b:'GotE','Hiragino Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--paper);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body{font-family:var(--b);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:visible;--ex:0px;--ey:0px;--acc:#C2301C}
+#bg{position:absolute;inset:calc(-1*var(--ey)) calc(-1*var(--ex));background-color:var(--paper);background-size:512px 512px}
+#bg:after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 70% 45%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,0) 60%,rgba(120,100,70,.06))}
+#rules{position:absolute;inset:calc(-1*var(--ey)) calc(-1*var(--ex));pointer-events:none;background-image:repeating-linear-gradient(90deg,transparent 0 119px,rgba(24,24,28,.045) 119px 120px)}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#calls{position:absolute;inset:0;pointer-events:none;z-index:4}
+.call{position:absolute;inset:0}
+.call svg{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible}
+.call line{stroke:var(--ink);stroke-width:2}
+.call i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:4px solid var(--acc)}
+.call b{position:absolute;left:0;top:0;white-space:nowrap;font:700 26px/1 var(--b);letter-spacing:.04em;background:var(--ink);color:var(--paper);padding:10px 16px 11px}
+footer{position:absolute;left:calc(-1*var(--ex));right:calc(-1*var(--ex));bottom:calc(-1*var(--ey));height:6px;background:var(--line);z-index:5}
+#bar{height:100%;width:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}
+#pg{position:absolute;left:80px;bottom:calc(46px - var(--ey));width:66px;height:66px;background:var(--acc);color:var(--paper);display:grid;place-items:center;z-index:5;transform:rotate(-4deg);border-radius:6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.28)}
+#pg b{font:900 34px/1 var(--h);letter-spacing:-.02em}
+#pg:after{content:'/ 13';position:absolute;left:84px;bottom:6px;font:700 18px/1 var(--b);letter-spacing:.2em;color:var(--mut);transform:rotate(4deg);white-space:nowrap}
+.slide{position:absolute;inset:0;visibility:hidden;z-index:3}
+.slide.on{visibility:visible}
+/* vertical kanji column */
+.kanji{position:absolute;left:104px;top:226px;display:flex;flex-direction:column;align-items:center;width:150px}
+.kanji .kc{display:block;font:900 128px/1.02 var(--h);color:var(--acc)}
+.kanji small{display:block;margin-top:18px;font:700 17px/1.35 var(--b);letter-spacing:.16em;color:var(--mut);text-align:center;text-transform:uppercase;white-space:nowrap}
+.kanji small em{display:block;font-style:normal;letter-spacing:.04em;text-transform:none;font-weight:500;color:var(--ink);font-size:20px}
+.kick{position:absolute;font:700 22px/1 var(--b);letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+.h{position:absolute;font-family:var(--h);font-weight:900;line-height:1.04;letter-spacing:-.01em}
+.cap{position:absolute;font:500 30px/1.35 var(--b);color:var(--mut)}
+.acc{color:var(--acc)}
+.ln{position:absolute;height:2px;background:var(--line);transform-origin:0 50%}
+/* part slides */
+.part .kick{left:330px;top:262px}
+.part .t{left:324px;top:300px;font-size:136px;white-space:nowrap}
+.part .num{position:absolute;left:326px;top:480px;font:900 158px/1 var(--h);color:var(--acc);white-space:nowrap;letter-spacing:-.02em}
+.part .num small{font:700 40px/1 var(--b);color:var(--mut);letter-spacing:.02em;margin-right:14px;vertical-align:middle}
+.part .num u{text-decoration:none;font-size:.5em;letter-spacing:0;margin-left:10px}
+.part .cap{left:330px;top:664px;width:820px}
+.cmp{position:absolute;left:330px;top:772px;width:820px;height:160px;display:flex;align-items:center;gap:32px}
+.cmp .ic{width:150px;height:150px;flex:none;display:grid;place-items:center;position:relative}
+.cmp .ic:before{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 0 2px var(--line)}
+.cmp .ic svg{width:104px;height:104px;position:relative;overflow:visible}
+.cmp small{display:block;font:700 17px/1 var(--b);letter-spacing:.3em;color:var(--mut);margin-bottom:14px}
+.cmp b{display:block;font:900 60px/1.05 var(--h)}
+svg .s{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .sr{fill:none;stroke:var(--acc);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+/* title */
+#s1 .kanji{top:200px}
+#s1 .kanji .kc{font-size:200px}
+#s1 .kick{left:380px;top:350px}
+#s1 .h1{left:368px;top:380px;font-size:300px;letter-spacing:-.02em}
+#s1 .by{position:absolute;left:382px;top:752px;font:700 32px/1 var(--b)}
+#s1 .by span{color:var(--mut);font-weight:500}
+/* agenda */
+#s2 .kick{left:330px;top:190px}
+.ag{position:absolute;left:330px;width:760px;height:76px;display:flex;align-items:center;gap:26px}
+.ag i{font:900 46px/1 var(--h);font-style:normal;width:70px;flex:none}
+.ag span{font:900 50px/1 var(--h)}
+.ag em{margin-left:auto;font:900 30px/1 var(--h);font-style:normal;opacity:.9}
+.ag .ln{left:0;bottom:0;width:760px}
+/* journey */
+#route{position:absolute;left:330px;top:770px;width:1000px;height:220px}
+#rtrack,#rfill{position:absolute;left:60px;top:58px;width:860px;height:4px;background:var(--line);transform-origin:0 50%}
+#rfill{background:var(--acc);transform:scaleX(0)}
+#rdot{position:absolute;left:48px;top:48px;width:24px;height:24px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 9px color-mix(in srgb,var(--acc) 22%,transparent)}
+.stop{position:absolute;top:0;width:120px;margin-left:-60px;text-align:center}
+.stop .o{width:120px;height:120px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);display:grid;place-items:center;font:900 40px/1 var(--h);color:var(--ink)}
+.stop .o.sm{font-size:30px}
+.stop b{display:block;font:700 26px/1 var(--b);margin-top:14px}
+.stop p{font:500 19px/1.2 var(--b);color:var(--mut);margin-top:5px;letter-spacing:.05em}
+#s10 .num{top:470px;font-size:140px}
+#s10 .cap{top:636px}
+/* fazit */
+#s11 .t{font-size:136px}
+.chip{position:absolute;width:420px;height:92px;display:flex;align-items:center;gap:20px}
+.chip .k{width:92px;height:92px;flex:none;display:grid;place-items:center;font:900 38px/1 var(--h);color:#fff;border-radius:8px;transform:rotate(-3deg)}
+.chip .k.l3{font-size:27px}.chip .k.l2{font-size:34px}
+.chip b{display:block;font:900 36px/1.05 var(--h)}
+.chip p{font:500 21px/1.2 var(--b);color:var(--mut);margin-top:6px}
+/* danke */
+#s12 .kanji .kc{font-size:96px;line-height:1.08}
+#s12 .h1{left:324px;top:330px;font-size:250px}
+#s12 .h2{left:330px;top:620px;font-size:140px;color:var(--acc)}
+/* quellen */
+#s13 .kick{left:330px;top:170px}
+#s13 .t{left:324px;top:204px;font-size:120px}
+#s13 ul{position:absolute;left:330px;top:360px;width:1480px;list-style:none}
+#s13 li{font:500 20px/1.25 var(--b);padding:7px 0 7px 36px;position:relative;border-bottom:1px solid var(--line)}
+#s13 li:before{content:'';position:absolute;left:0;top:14px;width:14px;height:14px;background:var(--acc);transform:rotate(45deg)}
+#s13 li span{color:var(--mut)}
+/* brush wipe */
+#brush{position:absolute;inset:calc(-1*var(--ey)) calc(-1*var(--ex));pointer-events:none;z-index:8;overflow:hidden}
+#brush svg{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible}
+#brush .b1{fill:var(--ink)}
+/* notes */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:rgba(24,24,28,.96);color:#F4F0E8;padding:22px 28px 70px;font:500 19px/1.55 var(--b);z-index:19;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);-webkit-user-select:text;user-select:text}
+#notes.on{transform:none}
+#notes h4{font:900 26px/1 var(--h);color:#F28C76;margin-bottom:10px}
+#notes .w{margin-top:12px;color:#B9B4AA}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);z-index:30;font:900 44px/1 var(--h);transition:opacity .6s;text-align:center}
+#load i{display:block;width:220px;height:4px;margin:22px auto 0;background:rgba(24,24,28,.12);overflow:hidden}
+#load i:after{content:'';display:block;height:100%;width:40%;background:#C2301C;animation:ld 1s infinite ease-in-out}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#load p{position:absolute;bottom:12%;left:0;right:0;text-align:center;font:500 20px/1.4 var(--b);color:var(--mut);opacity:0;animation:lh .5s 8s forwards}@keyframes lh{to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="load"><div>日本 · Japan<i></i></div><p>Lädt nicht? Datei in einem Browser öffnen (Chrome, Edge, Safari), nicht in der Vorschau.</p></div>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="rules"></div>
+  <canvas id="gl"></canvas>
+  <div id="calls"></div>
+__SLIDES__
+  <div id="pg"><b>01</b></div>
+  <footer><div id="bar"></div></footer>
+  <div id="brush"><svg viewBox="0 0 1 1"><g class="stroke"><path class="b2"/></g><g class="stroke"><path class="b1"/></g></svg></div>
+</div>
+<div id="notes"></div>
+<script>window.__NOTES = __NOTESJSON__;</script>
+<script>__JS__</script>
+</body>
+</html>
