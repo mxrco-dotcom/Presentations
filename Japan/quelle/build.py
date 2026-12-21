@@ -46,8 +46,7 @@ for i, sc, kick, t, num, cap, ic, small, word in PART:
     S.append(sec(i, sc, f'''<div class="kick a-wipe">{kick}</div>
     <div class="h t a-split">{t}</div>
     <div class="num a-up">{num}</div>
-    <div class="cap a-up">{cap}</div>
-    <div class="cmp"><div class="ic a-ic">{svg(ic)}</div><div><b class="a-split">{word}</b></div></div>''', 'part'))
+    <div class="cap a-up">{cap}</div>''', 'part topic'))
 # 10 journey
 STOPS = [('東京', 'Tokio', 'Stadt'), ('富士', 'Fuji', 'Natur'), ('地震', 'Warnsystem', 'Technik'), ('京都', 'Kyoto', 'Tradition'), ('米', 'Mittagessen', 'Reis &amp; Sushi')]
 stops = ''.join(f'<div class="stop" style="left:{60 + n * 215}px"><div class="o">{k}</div><b>{a}</b><p>{b}</p></div>' for n, (k, a, b) in enumerate(STOPS))

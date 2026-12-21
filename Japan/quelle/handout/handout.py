@@ -12,7 +12,7 @@ rows = [
  (7, 'Schreine', 'Shinto und Buddhismus. Das rote Tor (Torii) trennt Alltag und heiligen Ort. Tempel haben oft eine Pagode.', 'eine Tür zwischen zwei Welten', '100 000', 'über so viele Schreine'),
  (8, 'Reis', 'Wichtigstes Lebensmittel (4,4 kg im Monat). Sushi = Reis mit rohem Fisch. Washoku seit 2013 UNESCO-Kulturerbe.', 'so schwer wie ein Schüler', '53 kg', 'pro Person im Jahr'),
 ]
-tr = ''.join(f'<tr><td><span class="k" style="background:{A(i)}">{META[i][0]}</span><b>{t}</b></td><td>{d}</td><td class="c">{c}</td><td class="n" style="color:{A(i)}">{n}<small>{s}</small></td></tr>' for i, t, d, c, n, s in rows)
+tr = ''.join(f'<tr><td><span class="k" style="background:{A(i)}">{META[i][0]}</span><b>{t}</b></td><td>{d}</td><td class="n" style="color:{A(i)}">{n}<small>{s}</small></td></tr>' for i, t, d, c, n, s in rows)
 st = [('東京', 'Tokio', 'Stadt'), ('富士', 'Fuji', 'Natur'), ('地震', 'Warnsystem', 'Technik'), ('京都', 'Kyoto', 'Tradition'), ('米', 'Essen', 'Reis &amp; Sushi')]
 flow = '<div class="fa">→</div>'.join(f'<div class="st"><i>{k}</i><b>{a}</b><small>{b}</small></div>' for k, a, b in st)
 html = f'''<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Handout – Japan</title><style>
@@ -44,7 +44,7 @@ td.n{{width:30mm;font:900 13pt/1.05 Min,serif}}td.n small{{display:block;font:50
 </style></head><body>
 <div class="top"><div><div class="kick">Länderporträt · Handout</div><h1>Japan <span>日本</span></h1><div class="by">Präsentation von Marko</div></div><img class="hero" src="hero.png"></div>
 <h2><i>01</i> Japan in sieben Themen</h2>
-<table><tr><th>Thema</th><th>Das Wichtigste</th><th>Vergleich</th><th>Zahl</th></tr>{tr}</table>
+<table><tr><th>Thema</th><th>Das Wichtigste</th><th>Zahl</th></tr>{tr}</table>
 <h2><i>02</i> Zusammenspiel: eine Reise von Tokio nach Kyoto</h2>
 <div class="flow">{flow}</div>
 <p style="margin-top:2mm">Mit dem Shinkansen dauert die Fahrt <b>ungefähr 135 Minuten</b> für etwa <b>450 km</b>. Messgeräte erkennen Erdbeben früh, dann macht der Zug eine Notbremsung.</p>
