@@ -24,7 +24,7 @@ function materials() {
   mat('dieGreen', {color: 0x0C8A55, emissive: 0x19E08A, emissiveIntensity: .2, roughness: .35});
   mat('gold', {color: 0xE8B64A, metalness: 1, roughness: .2});
   mat('tin', {color: 0xC9CDD2, metalness: .9, roughness: .3});
-  mat('bbBody', {color: 0xF7F7F4, roughness: .55});
+  mat('bbBody', {color: 0xE2E4E8, roughness: .55});
   mat('bbHole', {color: 0x2A2D33, roughness: .8});
   mat('bbClip', {color: 0xB9BEC6, metalness: .8, roughness: .35});
   mat('resBody', {color: 0xE9D4A8, roughness: .5});
@@ -36,7 +36,7 @@ function materials() {
   mat('clipPlastic', {color: 0x2B2E35, roughness: .55});
   mat('flow', {color: 0x2433FF, emissive: 0x2433FF, emissiveIntensity: .9, roughness: .3});
   // chip exhibit
-  mat('pedestal', {color: 0xF6F6F3, roughness: .7});
+  mat('pedestal', {color: 0xC9CDD6, roughness: .7});
   mat('acrylic', {physical: true, color: 0xffffff, roughness: .05, transparent: true, opacity: .28, clearcoat: 1, depthWrite: false});
   mat('sapphire', {physical: true, color: 0xBFD6FF, roughness: .1, transparent: true, opacity: .42, clearcoat: 1, depthWrite: false});
   mat('nGaN', {physical: true, color: 0x7C90FF, roughness: .25, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide});

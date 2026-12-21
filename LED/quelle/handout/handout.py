@@ -13,60 +13,59 @@ rows = [
  ('07', 'Weißes Licht', 'Blauer Chip + gelber Leuchtstoff → Blau und Gelb zusammen sehen weiß aus. Nobelpreis: Akasaki, Amano, Nakamura.', '2014', 'Nobelpreis Physik'),
  ('08', 'Effizienz', 'Glühlampe: unter 10 % der Energie wird Licht, der Rest Wärme. LED: 80–90 % weniger Strom. 1 000 h gegen 25 000 h.', 'bis 90 %', 'weniger Strom'),
 ]
-tr = ''.join(f'<tr><td><i>{n}</i><b>{t}</b></td><td>{d}</td><td class="n">{z}<small>{s}</small></td></tr>' for n, t, d, z, s in rows)
+COL = ['#FF4A4A', '#FFB547', '#3FD3FF', '#5B7BFF', '#8E7BFF', '#3BE08F', '#FFD36B', '#9DFF6A']
+cards = ''.join(f'<div class="cd"><div class="ch"><span class="dt" style="background:{COL[k]}"></span><i>{n}</i><b>{t}</b></div><p>{d}</p><div class="vz"><em>{z}</em> {s}</div></div>' for k, (n, t, d, z, s) in enumerate(rows))
 st = [('Batterie', '9 V'), ('Vorwiderstand', '270 Ω'), ('Anode', 'langes Bein'), ('pn-Übergang', 'Elektron + Loch'), ('Licht', 'Photon, blau')]
-flow = '<div class="fa">→</div>'.join(f'<div class="st"><b>{a}</b><small>{b}</small></div>' for a, b in st)
+flow = ''.join(f'<li><b>{a}</b> <small>{b}</small></li>' for a, b in st)
 html = f'''<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Handout – Funktionsweise von LED</title><style>
-@font-face{{font-family:U;src:url(data:font/woff2;base64,{b64('fonts/Unbounded.woff2')});font-weight:200 900}}
-@font-face{{font-family:S;src:url(data:font/woff2;base64,{b64('fonts/PlexSans.woff2')});font-weight:100 700}}
-@font-face{{font-family:Mo;src:url(data:font/woff2;base64,{b64('fonts/MonoSemi.woff2')})}}
+@font-face{{font-family:G;src:url(data:font/woff2;base64,{b64('fonts/SpaceGrotesk.woff2')});font-weight:300 700}}
+@font-face{{font-family:Mo;src:url(data:font/woff2;base64,{b64('fonts/SpaceMonoR.woff2')})}}
+@font-face{{font-family:Mo;src:url(data:font/woff2;base64,{b64('fonts/SpaceMonoB.woff2')});font-weight:700}}
 @page{{size:A4;margin:0}}*{{box-sizing:border-box;margin:0;padding:0}}
-body{{width:210mm;height:297mm;padding:11mm 13mm 9mm;font:400 8.7pt/1.38 S,sans-serif;color:#111318;background:#F7F8F5;position:relative;overflow:hidden;
- background-image:radial-gradient(circle at 1px 1px,rgba(17,19,24,.09) .8px,transparent 1.1px);background-size:4mm 4mm}}
-.top{{display:flex;justify-content:space-between;align-items:center;height:44mm}}
-.kick{{font:7.2pt Mo;letter-spacing:.24em;text-transform:uppercase;display:flex;align-items:center;gap:2mm}}.kick:before{{content:'';width:2.4mm;height:2.4mm;border-radius:.5mm;background:#2433FF;box-shadow:0 0 2mm rgba(36,51,255,.7)}}
-h1{{font:800 34pt/.98 U;letter-spacing:-.04em;margin-top:2.5mm}}h1 span{{color:#2433FF}}
-.sub{{font:600 11pt/1.2 U;letter-spacing:-.02em;margin-top:2mm}}
-.spec{{height:1.4mm;width:62mm;border-radius:1mm;margin-top:3mm;background:linear-gradient(90deg,#7B2CFF,#2433FF 20%,#00A6FF 36%,#19C37D 54%,#FFC21A 72%,#FF7A1A 85%,#E8212E)}}
-.hero{{height:46mm;margin-right:4mm}}
-h2{{font:700 11pt/1 U;letter-spacing:-.02em;margin:3.6mm 0 1.8mm;padding-bottom:1.5mm;border-bottom:1pt solid #111318;display:flex;gap:3mm;align-items:baseline}}h2 i{{font:8pt Mo;font-style:normal;color:#2433FF}}
-table{{width:100%;border-collapse:collapse}}
-th{{font:6.4pt Mo;letter-spacing:.16em;color:#555B65;text-align:left;padding:1mm 1.5mm;border-bottom:.6pt solid #c9cdd3;text-transform:uppercase}}
-td{{padding:1.3mm 1.5mm;border-bottom:.6pt solid #e1e3e6;vertical-align:middle}}
-td:first-child{{width:34mm;white-space:nowrap}}td:first-child i{{font:7pt Mo;font-style:normal;color:#2433FF;margin-right:2mm}}td:first-child b{{font:700 8.6pt U;letter-spacing:-.02em}}
-td.n{{width:31mm;font:800 12pt/1.05 U;color:#2433FF;letter-spacing:-.03em}}td.n small{{display:block;font:400 6.8pt S;color:#555B65;letter-spacing:0;margin-top:.4mm}}
-.two{{display:flex;gap:5mm;align-items:center}}
-.flow{{display:flex;align-items:stretch;gap:1.2mm;flex:1}}
-.st{{flex:1;background:#fff;border:.6pt solid #111318;border-radius:1.6mm;padding:1.6mm 1mm;text-align:center;line-height:1.2}}
-.st b{{display:block;font:700 7.2pt U;letter-spacing:-.02em}}.st small{{color:#555B65;font:6.4pt Mo}}
-.fa{{display:flex;align-items:center;color:#2433FF;font-weight:700}}
-.chip{{height:30mm}}
-.merk{{font:700 12pt/1.25 U;letter-spacing:-.02em;margin-top:1mm}}.merk span{{color:#2433FF}}
-.q{{font-size:6.5pt;line-height:1.34;color:#444;columns:2;column-gap:6mm}}.q li{{list-style:none;padding-left:2.6mm;position:relative;break-inside:avoid}}.q li:before{{content:'';position:absolute;left:0;top:1.2mm;width:1.3mm;height:1.3mm;border-radius:.3mm;background:#2433FF}}
-.bar{{position:absolute;left:0;right:0;bottom:0;height:2mm;background:linear-gradient(90deg,#7B2CFF,#2433FF 20%,#00A6FF 36%,#19C37D 54%,#FFC21A 72%,#FF7A1A 85%,#E8212E)}}
+body{{width:210mm;height:297mm;padding:0;font:400 8.6pt/1.38 G,sans-serif;color:#10131A;background:#fff;overflow:hidden}}
+.hdr{{background:#0B0E16;color:#F2F4F8;height:52mm;padding:9mm 12mm;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}}
+.hdr:before{{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1.2mm 1.2mm,rgba(150,165,210,.22) .45mm,transparent .6mm);background-size:3mm 3mm;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70%);mask-image:linear-gradient(90deg,transparent 0,#000 70%)}}
+.lb{{font:700 7pt Mo;letter-spacing:.22em;text-transform:uppercase;color:#9BA3B4}}
+h1{{font:500 30pt/1 G;letter-spacing:-.035em;margin-top:3mm}}h1 span{{color:#7E97FF}}
+.sub{{font:400 11pt/1.2 G;color:#C9CFDB;margin-top:2.4mm}}
+.hero{{height:40mm;position:relative;filter:drop-shadow(0 0 6mm rgba(91,123,255,.55))}}
+.main{{padding:6mm 12mm 0;display:grid;grid-template-columns:1fr 58mm;gap:7mm}}
+h2{{font:700 7.4pt Mo;letter-spacing:.2em;text-transform:uppercase;color:#5C6476;margin:0 0 2.6mm}}
+.grid{{display:grid;grid-template-columns:1fr 1fr;gap:3.4mm}}
+.cd{{border:.6pt solid #D5D9E1;border-radius:2.6mm;padding:3.4mm 3.4mm 3mm;display:flex;flex-direction:column}}
+.ch{{display:flex;align-items:center;gap:1.8mm;margin-bottom:1.2mm}}.ch i{{font:700 7pt Mo;font-style:normal;color:#5C6476}}.ch b{{font:600 10pt G;letter-spacing:-.02em}}
+.dt{{width:2.4mm;height:2.4mm;border-radius:50%}}
+.cd p{{flex:1;font-size:9pt;line-height:1.42}}
+.vz{{margin-top:1.6mm;font:400 7pt Mo;color:#5C6476}}.vz em{{font:700 9.6pt Mo;font-style:normal;color:#10131A;background:#EEF0F4;border-radius:5mm;padding:.3mm 2mm;margin-right:1mm}}
+.side ol{{list-style:none;position:relative;padding-left:5mm}}
+.side ol:before{{content:'';position:absolute;left:1.1mm;top:2mm;bottom:2mm;width:.7pt;background:#10131A}}
+.side li{{position:relative;padding:1.1mm 0}}.side li:before{{content:'';position:absolute;left:-5mm;top:2.2mm;width:2.4mm;height:2.4mm;border-radius:50%;background:#fff;border:.8pt solid #10131A}}
+.side li:last-child:before{{background:#5B7BFF;border-color:#5B7BFF;box-shadow:0 0 2mm #5B7BFF}}
+.side li b{{font:600 9pt G}}.side li small{{display:block;font:400 7pt Mo;color:#5C6476}}
+.calc{{margin-top:2.4mm;font-size:8pt;background:#F3F5F9;border-radius:2mm;padding:2.4mm}}
+.chip{{width:100%;margin-top:3mm}}
+.merk{{margin-top:3mm;font:500 12pt/1.25 G;letter-spacing:-.02em;border-top:1.2pt solid #10131A;padding-top:2.4mm}}.merk span{{color:#3D5BFF}}
+.q{{margin:7mm 12mm 0;padding-top:2.6mm;border-top:.6pt solid #D5D9E1;font-size:6.4pt;line-height:1.36;color:#444;columns:2;column-gap:7mm}}
+.q li{{list-style:none;break-inside:avoid}}
 </style></head><body>
-<div class="top"><div><div class="kick">Physik · Elektronik · Handout</div><h1>Funktionsweise<br>von <span>LED</span></h1><div class="sub">Wie aus Strom Licht wird</div><div class="spec"></div></div><img class="hero" src="hero_c.png"></div>
-<h2><i>01</i> Die LED in acht Schritten</h2>
-<table><tr><th>Thema</th><th>Das Wichtigste</th><th>Zahl</th></tr>{tr}</table>
-<h2><i>02</i> Zusammenspiel: ein einfacher Stromkreis</h2>
-<div class="two"><div style="flex:1"><div class="flow">{flow}</div>
-<p style="margin-top:2mm">Der <b>Vorwiderstand</b> begrenzt den Strom, sonst wird die LED zu heiß. Rechnung: 9 V − 3,6 V = 5,4 V; 5,4 V : 0,02 A = <b>270 Ω</b> für <b>20 mA</b>.</p></div><img class="chip" src="chip_c.png"></div>
-<h2><i>03</i> Fazit</h2>
+<div class="hdr"><div><div class="lb">Physik · Elektronik · Handout</div><h1>Funktionsweise<br>von <span>LED</span></h1><div class="sub">Wie aus Strom Licht wird</div></div><img class="hero" src="hero_c.png"></div>
+<div class="main"><div><h2>Die LED in acht Schritten</h2><div class="grid">{cards}</div></div>
+<div class="side"><h2>Zusammenspiel</h2><ol>{flow}</ol>
+<div class="calc">Der <b>Vorwiderstand</b> begrenzt den Strom, sonst wird die LED zu heiß.<br>9 V − 3,6 V = 5,4 V<br>5,4 V : 0,02 A = <b>270 Ω</b> für <b>20 mA</b></div>
+<img class="chip" src="chip_c.png">
 <div class="merk">Elektron fällt ins Loch → <span>Photon</span> → Licht.</div>
-<p>Das Material bestimmt die Farbe, ein gelber Leuchtstoff macht aus Blau Weiß. LEDs sparen bis zu 90 % Strom und halten etwa 25 000 Stunden.</p>
-<h2><i>04</i> Quellen</h2>
+<p style="margin-top:1.6mm">Das Material bestimmt die Farbe, ein gelber Leuchtstoff macht aus Blau Weiß. LEDs sparen bis zu 90 % Strom und halten etwa 25 000 Stunden.</p></div></div>
 <ul class="q">
-<li>Schülerlexikon Physik: Leuchtdiode – lernhelfer.de</li>
-<li>Deutsche Physikalische Gesellschaft: physik konkret Nr. 50 (LED) – dpg-physik.de</li>
-<li>Spektrum (07.10.2014): Nobelpreis für Physik 2014 für blaue LEDs – spektrum.de</li>
-<li>The Nobel Prize in Physics 2014 – nobelprize.org</li>
-<li>University of Illinois ECE (2022): Nick Holonyak Jr.; GE Press Release (2012)</li>
-<li>Mikrocontroller.net: Artikel „LED“ – Flussspannung, 20 mA, Vorwiderstand</li>
-<li>Studyflix: LED-Vorwiderstand berechnen – studyflix.de</li>
-<li>Verbraucherzentrale (2025): LED-Lampen – verbraucherzentrale.de</li>
-<li>EnBW Blog (2025): Energiesparende Beleuchtung – enbw.com</li>
-<li>Webseite programmiert mit Claude Code (Anthropic); three.js, GSAP · 3D-Modelle selbst erstellt</li>
+<li>[1] Schülerlexikon Physik: Leuchtdiode – lernhelfer.de</li>
+<li>[2] Deutsche Physikalische Gesellschaft: physik konkret Nr. 50 (LED) – dpg-physik.de</li>
+<li>[3] Spektrum (07.10.2014): Nobelpreis für Physik 2014 für blaue LEDs – spektrum.de</li>
+<li>[4] The Nobel Prize in Physics 2014 – nobelprize.org</li>
+<li>[5] University of Illinois ECE (2022): Nick Holonyak Jr.; GE Press Release (2012)</li>
+<li>[6] Mikrocontroller.net: Artikel „LED“ – Flussspannung, 20 mA, Vorwiderstand</li>
+<li>[7] Studyflix: LED-Vorwiderstand berechnen – studyflix.de</li>
+<li>[8] Verbraucherzentrale (2025): LED-Lampen – verbraucherzentrale.de</li>
+<li>[9] EnBW Blog (2025): Energiesparende Beleuchtung – enbw.com</li>
+<li>[10] Webseite programmiert mit Claude Code (Anthropic); three.js, GSAP · 3D-Modelle selbst erstellt</li>
 </ul>
-<div class="bar"></div>
 </body></html>'''
 open('handout/handout.html', 'w').write(html)

@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import {buildLab, POS} from './model.js';
 import {M} from './kit.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {gsap} from 'gsap';
 import {SplitText} from 'gsap/SplitText';
 gsap.registerPlugin(SplitText);
@@ -10,12 +14,13 @@ gsap.registerPlugin(SplitText);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const stage = $('#stage'), slides = $$('.slide'), N = slides.length;
 const R = Math.PI / 180;
-const BG = 0xF4F5F2;
+const BG = 0x090C14;
 
 // ---------------- stage fit ----------------
 let scale = 1, EX = 0, EY = 0, FW = 1920, FH = 1080;
 const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+let composer = null, bloom = null;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 function fit() {
@@ -28,6 +33,7 @@ function fit() {
   Object.assign(canvas.style, {left: -EX + 'px', top: -EY + 'px', width: FW + 'px', height: FH + 'px'});
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * scale);
   renderer.setSize(FW, FH, false);
+  if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(FW, FH); }
   if (window.__cam) { __cam.aspect = FW / FH; __cam.fov = 2 * Math.atan(Math.tan(15 * R) * FH / 1080) / R; __cam.updateProjectionMatrix(); }
 }
 addEventListener('resize', fit); fit();
@@ -38,15 +44,22 @@ window.visualViewport?.addEventListener('resize', fit);
 
 // ---------------- 3D ----------------
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(BG, 34, 78);
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 30, 80);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
-scene.environmentIntensity = .7;
-const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.castShadow = true;
+scene.environmentIntensity = .38;
+const sun = new THREE.DirectionalLight(0xdfe6ff, 1.5); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 60});
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; scene.add(sun, sun.target);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe2e6, .9));
-const fill = new THREE.DirectionalLight(0xe4eaff, .7); fill.position.set(14, 8, -12); scene.add(fill);
-const cam = new THREE.PerspectiveCamera(30, 1920 / 1080, .02, 200); window.__cam = cam; fit();
+scene.add(new THREE.HemisphereLight(0xaab8ff, 0x10131c, .45));
+const fill = new THREE.DirectionalLight(0x6f86ff, .9); fill.position.set(14, 8, -12); scene.add(fill);
+const cam = new THREE.PerspectiveCamera(30, 1920 / 1080, .02, 200); window.__cam = cam;
+// bloom: only what really glows (LED dies, photons, lit pixels) blooms
+composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+bloom = new UnrealBloomPass(new THREE.Vector2(960, 540), .6, .4, 1.0); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+fit();
 
 const groups = {};
 const GKEY = {led: 'led', team: 'team', color: 'color', chip: 'chip', smd: 'smd', bulb: 'bulb', bg: 'bg'};
@@ -67,19 +80,19 @@ const ST = {power: 1, dome: 1, explode: 0, split: 0, zone: 0, flow: 0, photons: 
 const H = [0, 1.62, -.78];
 const CH = [POS.chip[0], 3.6, POS.chip[2]];
 const SC = {
-  hero:      {tgt: [0, 1.9, -.78], d: 3.7, az: 64, el: 8, dx: 600, dy: 10, power: 1},
-  agenda:    {tgt: [1.5, 2, -6], d: 52, az: 76, el: 30, dx: 560, power: 1},
-  grund:     {tgt: [0, 1.9, -.78], d: 3.3, az: 104, el: 7, dx: 540, dy: 20, power: 1, spin: .4},
-  aufbau:    {tgt: [0, 1.7, -.78], d: 4.6, az: 80, el: 5, dx: 600, dy: 0, power: .35, dome: .14, explode: 1, calls: 'aufbau'},
-  chipSplit: {tgt: [CH[0], 4.0, CH[2]], d: 24, az: 62, el: 20, dx: 400, dy: 30, split: 1, power: 0, calls: 'split'},
-  chipPN:    {tgt: [CH[0] - .2, 3.3, CH[2]], d: 19, az: 74, el: 12, dx: 400, dy: 20, zone: 1, flow: 1, calls: 'pn'},
-  chipLight: {tgt: [CH[0] - .4, 4.3, CH[2]], d: 20, az: 58, el: 16, dx: 600, flow: 1, photons: 1, zone: .5, calls: 'light'},
-  color:     {tgt: [POS.color[0] - .2, 2.2, POS.color[2]], d: 17.5, az: 268, el: 18, dx: 640, dy: 40, colors: 1, calls: 'color'},
-  white:     {tgt: [POS.smd[0], 3.4, POS.smd[2]], d: 27, az: 118, el: 26, dx: 480, dy: 30, lift: 1, calls: 'white'},
-  eff:       {tgt: [POS.bulbs[0], 6.4, POS.bulbs[2]], d: 44, az: 84, el: 10, dx: 560, dy: 30, bulbs: 1, ledDome: 1, calls: 'eff'},
-  team:      {tgt: [-3.4, 1.1, -1.6], d: 17, az: 62, el: 34, dx: 600, dy: -120, power: 1, team: 1},
-  fazit:     {tgt: [1.5, 2, -4], d: 46, az: 100, el: 26, dx: 640, power: 1, colors: 1, bulbs: 1},
-  danke:     {tgt: [0, 1.75, -.78], d: 7.4, az: 52, el: 14, dx: 520, dy: 40, power: 1, spin: 1.2},
+  hero:      {tgt: [0, 1.75, -.78], d: 6, az: 64, el: 4, dx: 0, dy: -250, power: 1},
+  agenda:    {tgt: [1.5, 2, -6], d: 50, az: 76, el: 30, dx: 0, dy: -260, power: 1},
+  grund:     {tgt: [0, 1.85, -.78], d: 4.0, az: 104, el: 7, dx: 0, dy: -230, power: 1, spin: .4},
+  aufbau:    {tgt: [0, 1.7, -.78], d: 4.8, az: 80, el: 5, dx: 0, dy: -190, power: .35, dome: .14, explode: 1, calls: 'aufbau'},
+  chipSplit: {tgt: [CH[0], 4.0, CH[2]], d: 25, az: 178, el: 20, dx: 0, dy: -110, split: 1, power: 0, calls: 'split'},
+  chipPN:    {tgt: [CH[0] - .2, 3.3, CH[2]], d: 20, az: 170, el: 12, dx: 0, dy: -120, zone: 1, flow: 1, calls: 'pn'},
+  chipLight: {tgt: [CH[0] - .4, 4.3, CH[2]], d: 21, az: 164, el: 16, dx: 0, dy: -130, flow: 1, photons: 1, zone: .5, calls: 'light'},
+  color:     {tgt: [POS.color[0] - .2, 2.2, POS.color[2]], d: 17.5, az: 268, el: 18, dx: 0, dy: -150, colors: 1, calls: 'color'},
+  white:     {tgt: [POS.smd[0], 3.4, POS.smd[2]], d: 26, az: 118, el: 26, dx: 0, dy: -170, lift: 1, calls: 'white'},
+  eff:       {tgt: [POS.bulbs[0], 6.4, POS.bulbs[2]], d: 44, az: 84, el: 10, dx: 0, dy: -150, bulbs: 1, ledDome: 1, calls: 'eff'},
+  team:      {tgt: [-3.4, 1.1, -1.6], d: 17, az: 62, el: 34, dx: 330, dy: -120, power: 1, team: 1},
+  fazit:     {tgt: [1.5, 2, -4], d: 46, az: 100, el: 26, dx: 560, dy: 0, power: 1, colors: 1, bulbs: 1},
+  danke:     {tgt: [0, 1.75, -.78], d: 7.4, az: 52, el: 14, dx: 0, dy: 0, power: 1, spin: 1.2},
   none:      {hide: 1},
 };
 let curScene = null;
@@ -104,9 +117,9 @@ const CALLS = {
   split: [['p-Schicht · Löcher', 'pLayer', [-110, -110]], ['n-Schicht · Elektronen', 'nLayer', [-120, 110]]],
   pn: [['pn-Übergang', 'junction', [-140, -90]], ['Pluspol +', 'pPad', [110, -80]], ['Minuspol −', 'nPad', [120, 70]]],
   light: [['Photon', 'photon', [120, -60]], ['pn-Übergang', 'junction', [-140, 80]]],
-  color: [['Blau', 'c3', [16, -190]], ['Grün', 'c2', [16, -110]], ['Gelb', 'c1', [16, -190]], ['Rot', 'c0', [16, -110]]],
-  white: [['gelber Leuchtstoff', 'smdPh', [-150, -110]], ['blauer Chip', 'smdChip', [-170, 110]]],
-  eff: [['Glühlampe · 1 000 h', 'glueh', [-200, -110]], ['LED-Lampe · 25 000 h', 'ledbulb', [-30, -200]]],
+  color: [['Blau', 'c3', [16, -170]], ['Grün', 'c2', [16, -100]], ['Gelb', 'c1', [16, -170]], ['Rot', 'c0', [16, -100]]],
+  white: [['gelber Leuchtstoff', 'smdPh', [-170, -90]], ['blauer Chip', 'smdChip', [-190, 80]]],
+  eff: [['Glühlampe · 1 000 h', 'glueh', [-200, -110]], ['LED-Lampe · 25 000 h', 'ledbulb', [60, -170]]],
 };
 const cl = $('#calls'); let callEls = [];
 const tmpV = new THREE.Vector3();
@@ -166,6 +179,7 @@ const MPIX = (() => { // scrolling text for the LED matrix
   return {on, w: w + 30};
 })();
 const SEG7 = {L: 'fed', E: 'afged', d: 'bcdeg'};
+const OFF = new THREE.Color(0x1A1E28);
 function drawFrame(t, dt) {
   if (C.spin) C.az += C.spin * dt * 4;
   const az = (C.az + Math.sin(t * .27) * 1.8) * R, el = (C.el + Math.sin(t * .21) * 1.2) * R;
@@ -225,8 +239,9 @@ function drawFrame(t, dt) {
   // --- SMD: phosphor lifts, blue / white light ---
   W.smdPh.position.y = C.lift * 2.2 + Math.sin(t * 1.4) * .06 * C.lift;
   const sl = W.smdLights; const smdOn = Math.max(C.lift, C.colors * 0);
-  sl.bl.material.opacity = .2 * smdOn; sl.wl.material.opacity = .22 * (1 - C.lift) * (curScene === 'white' ? 1 : 0) + .02;
-  sl.glow.material.opacity = .5 * (1 - C.lift);
+  const inW = curScene === 'white' ? 1 : 0;
+  sl.bl.material.opacity = .2 * smdOn; sl.wl.material.opacity = .22 * (1 - C.lift) * inW;
+  sl.glow.material.opacity = .5 * (1 - C.lift) * inW;
   W.smdDies.forEach(d => { d.material.emissiveIntensity = .2 + 4 * smdOn; });
   M.phosphor.opacity = .82 - C.lift * .2;
   // --- bulbs: filament glows, heat rises; LED bulb dome lifts ---
@@ -248,29 +263,28 @@ function drawFrame(t, dt) {
   if (bl && (wave < 120 || ((t * 10) | 0) % 2 === 0)) {
     const arr = bl.mesh.instanceMatrix.array;
     for (let i = 0; i < bl.n; i++) { const x = arr[i * 16 + 12], z = arr[i * 16 + 14]; const d = Math.hypot(x, z + .8);
-      const on = d < wave ? (.55 + .45 * Math.sin(t * 2 + i * 1.7)) : 0; col.copy(bl.base[i]).multiplyScalar(on).lerp(new THREE.Color(0xE9EAE6), on ? 0 : 1); bl.mesh.setColorAt(i, col); }
+      const on = d < wave ? (.55 + .45 * Math.sin(t * 2 + i * 1.7)) : 0; col.copy(bl.base[i]).multiplyScalar(on).lerp(OFF, on ? 0 : 1); bl.mesh.setColorAt(i, col); }
     bl.mesh.instanceColor.needsUpdate = true;
   }
   const mx = W.matrix; if (mx) {
     const live = wave > 20, off = Math.floor(t * 9) % MPIX.w;
     for (let j = 0; j < mx.MY; j++) for (let i = 0; i < mx.MX; i++) {
       const sx = (i + off) % MPIX.w, on = live && sx < 900 && MPIX.on[j * 900 + sx];
-      if (on) col.setHSL(.64 - (i / mx.MX) * .1, 1, .56); else col.set(0xCDD0D6);
+      if (on) col.setHSL(.64 - (i / mx.MX) * .1, 1, .56); else col.set(0x141821);
       mx.mesh.setColorAt(j * mx.MX + i, col);
     }
     mx.mesh.instanceColor.needsUpdate = true;
   }
-  if (W.ring) { for (let i = 0; i < 24; i++) { col.setHSL(((i / 24) + t * .15) % 1, 1, wave > 14 ? .55 : .9); if (wave <= 14) col.set(0xE9EAE6); W.ring.setColorAt(i, col); } W.ring.instanceColor.needsUpdate = true; }
-  if (W.strip) { const n = W.strip.count; for (let i = 0; i < n; i++) { const ph = (i / n * 3 - t * .4) % 1; const on = wave > 18; col.setHSL((ph + 1) % 1, .95, on ? .55 : .92); if (!on) col.set(0xE9EAE6); W.strip.setColorAt(i, col); } W.strip.instanceColor.needsUpdate = true; }
-  if (W.seg) { const word = 'LEd'; W.seg.forEach((im, d) => { const segs = SEG7[word[d]]; 'abcdefg'.split('').forEach((s, k) => { col.set(segs.includes(s) && wave > 8 ? 0xFF2030 : 0xD5D8DD); im.setColorAt(k, col); }); im.instanceColor.needsUpdate = true; }); }
+  if (W.ring) { for (let i = 0; i < 24; i++) { col.setHSL(((i / 24) + t * .15) % 1, 1, wave > 14 ? .55 : .9); if (wave <= 14) col.set(0x1A1E28); W.ring.setColorAt(i, col); } W.ring.instanceColor.needsUpdate = true; }
+  if (W.strip) { const n = W.strip.count; for (let i = 0; i < n; i++) { const ph = (i / n * 3 - t * .4) % 1; const on = wave > 18; col.setHSL((ph + 1) % 1, .95, on ? .55 : .92); if (!on) col.set(0x1A1E28); W.strip.setColorAt(i, col); } W.strip.instanceColor.needsUpdate = true; }
+  if (W.seg) { const word = 'LEd'; W.seg.forEach((im, d) => { const segs = SEG7[word[d]]; 'abcdefg'.split('').forEach((s, k) => { col.set(segs.includes(s) && wave > 8 ? 0xFF2030 : 0x22262F); im.setColorAt(k, col); }); im.instanceColor.needsUpdate = true; }); }
   // --- group fades: keep only what the slide is about near the camera ---
-  if (C.vis > .01 && !window.__noGL) { renderer.render(scene, cam); drawCalls(); }
+  if (C.vis > .01 && !window.__noGL) { composer.render(); drawCalls(); }
 }
 
 // ---------------- text animation ----------------
 const splits = new Map();
-function prepSplits() { $$('.a-split').forEach(el => splits.set(el, new SplitText(el, {type: 'lines,chars', mask: 'lines', linesClass: 'ln-m'})));
-  $$('.a-flick').forEach(el => { el.innerHTML = [...el.textContent].map(c => `<span class="ch">${c}</span>`).join(''); }); }
+function prepSplits() { $$('.a-split').forEach(el => splits.set(el, new SplitText(el, {type: 'lines,chars', mask: 'lines', linesClass: 'ln-m'}))); }
 const len = el => { try { return el.getTotalLength(); } catch { return 300; } };
 function drawPaths(tl, paths, t0, dur = 1.1, stag = .08) {
   paths.forEach(p => { const l = len(p); p.style.strokeDasharray = `${l} ${l + 60}`; });
@@ -281,59 +295,76 @@ function counts(tl, el, t0) {
   $$('.cnt', el).forEach(c => { const to = +c.dataset.to, o = {v: 0};
     tl.fromTo(o, {v: 0}, {v: to, duration: 1.6, ease: 'power3.out', onUpdate: () => c.textContent = fmt(o.v, c.dataset.f)}, t0); });
 }
+// ---- the title: "LED" as a glowing dot matrix, the dots switch on in a sweep ----
+const DM = {pts: null, p: 0};
+function dmPrep(cv) {
+  const W0 = cv.width, H0 = cv.height, o = document.createElement('canvas'); o.width = W0; o.height = H0;
+  const g = o.getContext('2d'); g.fillStyle = '#fff'; g.font = '700 400px SG'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText('LED', W0 / 2, H0 - 22);
+  const d = g.getImageData(0, 0, W0, H0).data, st = 15, pts = [];
+  for (let y = st / 2; y < H0; y += st) for (let x = st / 2; x < W0; x += st) {
+    const on = d[((y | 0) * W0 + (x | 0)) * 4] > 128;
+    pts.push({x, y, on, j: Math.random() * .16, tw: Math.random() * 6.28});
+  }
+  DM.pts = pts; DM.cv = cv; DM.g = cv.getContext('2d');
+}
+function dmDraw(t = 0) {
+  if (!DM.pts) return; const g = DM.g, W0 = DM.cv.width, H0 = DM.cv.height;
+  g.clearRect(0, 0, W0, H0);
+  for (const q of DM.pts) {
+    const edge = Math.min(q.x, W0 - q.x, q.y * 2, (H0 - q.y) * 2) / 160;
+    if (!q.on) { g.fillStyle = `rgba(150,165,210,${.09 * Math.min(1, edge)})`; g.beginPath(); g.arc(q.x, q.y, 2.4, 0, 6.29); g.fill(); continue; }
+    const lit = Math.max(0, Math.min(1, (DM.p * 1.25 - q.x / W0 - q.j) * 9));
+    const fl = lit > 0 && lit < 1 ? (Math.sin(q.tw + t * 50) > 0 ? 1 : .2) : 1;
+    if (lit <= 0) { g.fillStyle = 'rgba(150,165,210,.16)'; g.beginPath(); g.arc(q.x, q.y, 3.2, 0, 6.29); g.fill(); continue; }
+    g.fillStyle = `rgba(91,123,255,${.22 * lit * fl})`; g.beginPath(); g.arc(q.x, q.y, 9, 0, 6.29); g.fill();
+    g.fillStyle = `rgba(${200 + 55 * lit | 0},${215 + 40 * lit | 0},255,${lit * fl})`; g.beginPath(); g.arc(q.x, q.y, 5.4, 0, 6.29); g.fill();
+  }
+}
 function buildIn(s) {
   const tl = gsap.timeline(); let t = .1;
   for (const el of $$('[class*="a-"]', s)) {
     const c = el.classList;
-    if (c.contains('a-wipe')) { tl.fromTo(el, {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .8, ease: 'expo.out'}, t); t += .08; }
-    else if (c.contains('a-split')) { const sp = splits.get(el); const n = sp.chars.length;
-      tl.fromTo(sp.chars, {yPercent: 145, rotate: 5}, {yPercent: 0, rotate: 0, duration: 1.05, ease: 'expo.out', stagger: Math.min(.035, .5 / n)}, t); t += .14; }
-    else if (c.contains('a-flick')) { // power-on: every letter flickers like a switching LED, then glows
-      const ch = $$('.ch', el);
-      ch.forEach((x, i) => {
-        tl.set(x, {opacity: 0, color: '#C9CCD3', textShadow: 'none'}, 0);
-        const t0 = t + .15 + i * .22;
-        [[.0, .9], [.06, .1], [.12, 1], [.2, .25], [.26, 1]].forEach(([dt, o]) => tl.set(x, {opacity: o}, t0 + dt));
-        tl.to(x, {color: i === 1 ? '#2433FF' : '#111318', duration: .5, ease: 'power2.out'}, t0 + .28);
-        if (i === 1) tl.to(x, {textShadow: '0 0 40px rgba(36,51,255,.55)', duration: .6}, t0 + .3);
-      });
-      tl.call(() => { gsap.fromTo(C, {wave: 0}, {wave: 140, duration: 5, ease: 'power1.in'}); }, null, t + .8);
-      t += .3; }
-    else if (c.contains('a-up')) { tl.fromTo(el, {y: 40, opacity: 0}, {y: 0, opacity: 1, duration: .9, ease: 'expo.out'}, t); counts(tl, el, t); t += .1; }
-    else if (c.contains('a-rule')) { tl.fromTo(el, {scaleX: 0}, {scaleX: 1, duration: 1.1, ease: 'expo.inOut'}, t); t += .05; }
-    else if (c.contains('a-row')) { tl.fromTo(el.children[0], {y: 30, opacity: 0}, {y: 0, opacity: 1, duration: .8, ease: 'expo.out'}, t)
-        .fromTo(el.children[1], {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .9, ease: 'expo.out'}, t + .06)
-        .fromTo($('.ln', el), {scaleX: 0}, {scaleX: 1, duration: 1.1, ease: 'expo.inOut'}, t)
-        .fromTo($('em', el), {backgroundColor: 'rgba(17,19,24,.13)', boxShadow: '0 0 0 rgba(36,51,255,0)'}, {backgroundColor: '#2433FF', boxShadow: '0 0 12px rgba(36,51,255,.8)', duration: .25, ease: 'steps(2)'}, t + .5);
-      t += .08; }
-    else if (c.contains('a-gap')) { const g = $$('.ga', el), tk = $$('.gt', el);
-      tl.fromTo($$('.bd', el), {scaleX: 0, transformOrigin: '0 50%'}, {scaleX: 1, duration: .9, ease: 'expo.inOut', stagger: .1}, t + .3);
-      drawPaths(tl, g, t + .8, .8, .18); tl.fromTo(tk, {opacity: 0}, {opacity: 1, duration: .4, stagger: .1}, t + 1.2);
-      tl.fromTo($('p', el), {opacity: 0, y: 10}, {opacity: 1, y: 0, duration: .6}, t + 1.4); t += .1; }
-    else if (c.contains('a-chip')) { tl.fromTo(el, {x: -40, opacity: 0}, {x: 0, opacity: 1, duration: .8, ease: 'expo.out'}, t);
-      const k = $('.k', el); tl.fromTo(k, {scale: 1.4, rotate: -8}, {scale: 1, rotate: 0, duration: .55, ease: 'back.out(2.4)'}, t + .1);
-      drawPaths(tl, $$('path,circle,rect', k), t + .2, 1.0, .06); t += .08; }
-    else if (c.contains('a-li')) { tl.fromTo(el, {x: -30, opacity: 0}, {x: 0, opacity: 1, duration: .7, ease: 'expo.out'}, t); t += .05; }
+    if (c.contains('a-split')) { const sp = splits.get(el); const n = sp.chars.length;
+      tl.fromTo(sp.chars, {yPercent: 145}, {yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: Math.min(.03, .45 / n)}, t); t += .14; }
+    else if (c.contains('a-dm')) {
+      if (!DM.pts) dmPrep(el);
+      tl.fromTo(DM, {p: 0}, {p: 1, duration: 2.2, ease: 'power1.inOut', onUpdate: () => dmDraw(performance.now() / 1000)}, t + .5);
+      tl.call(() => { gsap.fromTo(C, {wave: 0}, {wave: 140, duration: 5, ease: 'power1.in'}); }, null, t + 1.2);
+      t += .4; }
+    else if (c.contains('a-up')) { tl.fromTo(el, {y: 30, opacity: 0}, {y: 0, opacity: 1, duration: .9, ease: 'expo.out'}, t); counts(tl, el, t); t += .1; }
+    else if (c.contains('a-meter')) { // the meter display switches on: panel fades in, label types, value counts up
+      tl.fromTo(el, {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: .8, ease: 'expo.out'}, t + .1)
+        .fromTo($('.lb', el), {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .7, ease: 'steps(14)'}, t + .35)
+        .fromTo($('.v', el), {opacity: 0}, {opacity: 1, duration: .35, ease: 'steps(4)'}, t + .45);
+      counts(tl, el, t + .45); t += .1; }
+    else if (c.contains('a-ag')) { tl.fromTo(el, {y: 30, opacity: 0}, {y: 0, opacity: 1, duration: .8, ease: 'expo.out'}, t)
+        .call(() => el.classList.add('lit'), null, t + .45); t += .09; }
+    else if (c.contains('a-fz')) { tl.fromTo(el, {opacity: 0, x: -30}, {opacity: 1, x: 0, duration: .8, ease: 'expo.out'}, t)
+        .fromTo($('em', el), {scale: 0}, {scale: 1, duration: .4, ease: 'back.out(3)'}, t + .2); t += .16; }
+    else if (c.contains('a-pill')) { tl.fromTo(el, {opacity: 0, scale: .9}, {opacity: 1, scale: 1, duration: .6, ease: 'expo.out'}, t + .2)
+        .fromTo(el, {borderColor: 'rgba(91,123,255,0)'}, {borderColor: 'rgba(91,123,255,1)', duration: .5, ease: 'steps(5)'}, t + .3); t += .1; }
+    else if (c.contains('a-li')) { tl.fromTo(el, {y: 16, opacity: 0}, {y: 0, opacity: 1, duration: .6, ease: 'expo.out'}, t); t += .04; }
   }
   if (s.dataset.scene === 'team') routeAnim(tl, t);
   return tl;
 }
-// Zusammenspiel: the camera follows the current, the stations light up
+// Zusammenspiel: the camera follows the current, the stations on the vertical schematic light up
 function routeAnim(tl, t0) {
   const stops = $$('.stop'), fillL = $('#rfill'), dotR = $('#rdot');
-  tl.set(stops, {filter: 'grayscale(1)', opacity: .38}, 0).set(fillL, {scaleX: 0}, 0).set(dotR, {x: 0}, 0);
-  tl.fromTo('#rtrack', {scaleX: 0}, {scaleX: 1, duration: 1.1, ease: 'expo.inOut'}, .2);
-  tl.fromTo(stops, {y: 40}, {y: 0, duration: .8, ease: 'back.out(1.6)', stagger: .07}, .3);
+  tl.set(stops, {opacity: .35}, 0).set(fillL, {scaleY: 0}, 0).set(dotR, {y: 0}, 0).set($$('.stop .o'), {borderColor: 'rgba(242,244,248,.3)', boxShadow: '0 0 0 rgba(0,0,0,0)'}, 0);
+  tl.fromTo('#rtrack', {scaleY: 0}, {scaleY: 1, duration: 1.1, ease: 'expo.inOut'}, .2);
+  tl.fromTo(stops, {x: -30}, {x: 0, duration: .8, ease: 'expo.out', stagger: .07}, .3);
   stops.forEach(st => drawPaths(tl, $$('svg path,svg rect,svg circle', st), .5, 1, .04));
   const S = W.stops;
   const views = [[S.bat, 13, 58, 30], [S.res, 6.5, 70, 26], [S.led, 4.4, 84, 14], [S.pn, 3.4, 92, 6], [S.light, 9, 70, 16]];
-  const Wd = 880, legs = 4; let tt = t0 + .3;
+  const Hh = 520, legs = 4; let tt = t0 + .3;
   stops.forEach((st, i) => {
     const [p, d, az, el] = views[i], dur = i ? 1.7 : .9;
-    tl.to(C, {tx: p.x, ty: p.y, tz: p.z, d, az, el, dx: 600, dy: -150, duration: dur, ease: 'sine.inOut', overwrite: 'auto'}, tt);
-    if (i) tl.to(fillL, {scaleX: i / legs, duration: dur, ease: 'sine.inOut'}, tt).to(dotR, {x: Wd * i / legs, duration: dur, ease: 'sine.inOut'}, tt);
+    tl.to(C, {tx: p.x, ty: p.y, tz: p.z, d, az, el, dx: 330, dy: -120, duration: dur, ease: 'sine.inOut', overwrite: 'auto'}, tt);
+    if (i) tl.to(fillL, {scaleY: i / legs, duration: dur, ease: 'sine.inOut'}, tt).to(dotR, {y: Hh * i / legs, duration: dur, ease: 'sine.inOut'}, tt);
     tt += dur;
-    tl.to(st, {filter: 'grayscale(0)', opacity: 1, duration: .3}, tt).fromTo($('.o', st), {scale: 1}, {scale: 1.14, duration: .18, yoyo: true, repeat: 1}, tt);
+    tl.to(st, {opacity: 1, duration: .3}, tt).to($('.o', st), {borderColor: '#7E97FF', boxShadow: '0 0 22px rgba(91,123,255,.7)', duration: .3, ease: 'steps(3)'}, tt);
     if (i === 4) tl.fromTo(C, {power: 0}, {power: 1, duration: .5, ease: 'steps(5)'}, tt - .4);
     tt += .3;
   });
@@ -342,55 +373,46 @@ function buildOut(s) {
   const tl = gsap.timeline();
   const sp = $$('.a-split', s).flatMap(el => splits.get(el).chars);
   if (sp.length) tl.to(sp, {yPercent: -110, duration: .45, ease: 'power3.in', stagger: .004}, 0);
-  tl.to($$('[class*="a-"]:not(.a-split)', s).concat($$('#rtrack,#rfill,#rdot,.stop', s)), {opacity: 0, y: -20, duration: .4, ease: 'power2.in'}, 0);
+  tl.to($$('[class*="a-"]:not(.a-split)', s).concat($$('#rtrack,#rfill,#rdot,.stop', s)), {opacity: 0, duration: .4, ease: 'power2.in'}, 0);
   return tl;
 }
-function resetSlide(s) { gsap.set($$('[class*="a-"], .ch', s), {clearProps: 'opacity,transform,clipPath,filter,color,textShadow'}); }
+function resetSlide(s) { gsap.set($$('[class*="a-"], .lb, .v, .o, em', s), {clearProps: 'opacity,transform,clipPath,filter,borderColor,boxShadow'}); $$('.ag', s).forEach(a => a.classList.remove('lit')); }
 
 // ---------------- transitions: five kinds, never the same twice in a row ----------------
-// scan = a bright light bar sweeps across · iris = the slide opens like a lens aperture from the hero ·
-// rise = scroll up · zoom = step through · split = colours fan out like light through a prism
-const TR = ['', 'scan', 'rise', 'iris', 'split', 'zoom', 'rise', 'scan', 'iris', 'split', 'zoom', 'scan', 'rise', 'zoom'];
-const scanEl = $('#scan'), irisEl = $('#iris');
+// dots = the next slide appears through a growing LED-dot grid · beam = a light line scans downwards ·
+// shift = sideways · flicker = the old slide switches off like a failing LED · focus = lens refocus
+const TR = ['', 'dots', 'beam', 'shift', 'flicker', 'focus', 'dots', 'beam', 'shift', 'focus', 'flicker', 'dots', 'beam', 'focus'];
+const beamEl = $('#beam');
+const setMask = (el, r) => { const m = r >= 25 ? 'none' : `radial-gradient(circle at 50% 50%, #000 ${r}px, transparent ${r + .8}px)`;
+  el.style.webkitMaskImage = m; el.style.maskImage = m; el.style.webkitMaskSize = el.style.maskSize = '36px 36px'; };
 function transition(tl, kind, prev, next, dir, tIn) {
   const k = dir;
-  if (kind === 'scan') {
-    const from = k > 0 ? -300 : 2220, to = k > 0 ? 2220 : -300;
-    tl.set(scanEl, {visibility: 'visible', x: from}, 0).to(scanEl, {x: to, duration: 1.15, ease: 'power2.inOut'}, 0)
-      .set(scanEl, {visibility: 'hidden'}, 1.2)
-      .fromTo(prev, {clipPath: 'inset(-20% -20% -20% -20%)'}, {clipPath: k > 0 ? 'inset(-20% -20% -20% 100%)' : 'inset(-20% 100% -20% -20%)', duration: .6, ease: 'power2.in'}, 0)
-      .fromTo(next, {clipPath: k > 0 ? 'inset(-20% 100% -20% -20%)' : 'inset(-20% -20% -20% 100%)'}, {clipPath: 'inset(-20% -20% -20% -20%)', duration: .75, ease: 'power2.out', onComplete: () => gsap.set(next, {clearProps: 'clipPath'})}, tIn);
-  } else if (kind === 'iris') {
-    const [x, y] = screenOf(W.anchor.top);
-    tl.to(prev, {opacity: 0, scale: .97, duration: .45, ease: 'power2.in', transformOrigin: '30% 50%'}, 0)
-      .set(irisEl, {visibility: 'visible', left: x, top: y, width: 10, height: 10, marginLeft: -5, marginTop: -5, opacity: 1}, tIn - .1)
-      .to(irisEl, {width: 4400, height: 4400, marginLeft: -2200, marginTop: -2200, opacity: 0, duration: 1.2, ease: 'power3.out'}, tIn - .1)
-      .set(irisEl, {visibility: 'hidden'}, tIn + 1.2)
-      .fromTo(next, {clipPath: `circle(0px at ${x}px ${y}px)`}, {clipPath: `circle(2300px at ${x}px ${y}px)`, duration: 1.1, ease: 'power3.inOut', onComplete: () => gsap.set(next, {clearProps: 'clipPath'})}, tIn - .05);
-  } else if (kind === 'rise') {
-    tl.to(prev, {y: -220 * k, opacity: 0, duration: .55, ease: 'power2.in'}, 0)
-      .fromTo(next, {y: 240 * k}, {y: 0, duration: 1.1, ease: 'expo.out'}, tIn);
-  } else if (kind === 'zoom') {
-    tl.to(prev, {scale: 1.16, opacity: 0, filter: 'blur(10px)', transformOrigin: '25% 50%', duration: .55, ease: 'power2.in'}, 0)
-      .fromTo(next, {scale: .9, filter: 'blur(8px)', transformOrigin: '25% 50%'}, {scale: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out'}, tIn);
-  } else if (kind === 'split') {
-    const z = 'drop-shadow(0px 0px 0px rgba(232,33,46,0)) drop-shadow(0px 0px 0px rgba(36,51,255,0)) drop-shadow(0px 0px 0px rgba(25,195,125,0))';
-    const o = (a, op) => `drop-shadow(${a}px 0px 0px rgba(232,33,46,${op})) drop-shadow(${-a}px 0px 0px rgba(36,51,255,${op})) drop-shadow(0px ${a * .6}px 0px rgba(25,195,125,${op}))`;
-    tl.fromTo(prev, {filter: z}, {filter: o(26 * k, .7), x: -60 * k, opacity: 0, duration: .55, ease: 'power2.in'}, 0)
-      .fromTo(next, {filter: o(-30 * k, .65), x: 70 * k, opacity: 0}, {filter: z, x: 0, opacity: 1, duration: 1, ease: 'expo.out', onComplete: () => gsap.set(next, {clearProps: 'filter'})}, tIn);
+  if (kind === 'dots') {
+    const o = {r: 0};
+    tl.to(prev, {opacity: 0, duration: .5, ease: 'power2.in'}, 0)
+      .call(() => setMask(next, 0), null, tIn - .01)
+      .to(o, {r: 26, duration: 1.1, ease: 'power2.inOut', onUpdate: () => setMask(next, o.r), onComplete: () => { next.style.webkitMaskImage = next.style.maskImage = ''; }}, tIn);
+  } else if (kind === 'beam') {
+    const down = k > 0;
+    tl.set(beamEl, {visibility: 'visible', y: down ? -10 : 1090}, 0).to(beamEl, {y: down ? 1090 : -10, duration: 1.25, ease: 'power2.inOut'}, 0)
+      .set(beamEl, {visibility: 'hidden'}, 1.3)
+      .fromTo(prev, {clipPath: 'inset(-20% -20% -20% -20%)'}, {clipPath: down ? 'inset(100% -20% -20% -20%)' : 'inset(-20% -20% 100% -20%)', duration: .62, ease: 'power2.in'}, 0)
+      .fromTo(next, {clipPath: down ? 'inset(-20% -20% 100% -20%)' : 'inset(100% -20% -20% -20%)'}, {clipPath: 'inset(-20% -20% -20% -20%)', duration: .72, ease: 'power2.out', onComplete: () => gsap.set(next, {clearProps: 'clipPath'})}, tIn);
+  } else if (kind === 'shift') {
+    tl.to(prev, {x: -180 * k, opacity: 0, duration: .55, ease: 'power2.in'}, 0)
+      .fromTo(next, {x: 220 * k}, {x: 0, duration: 1.1, ease: 'expo.out'}, tIn);
+  } else if (kind === 'flicker') {
+    [[0, .3], [.07, 1], [.13, .15], [.22, .8], [.3, 0]].forEach(([d, o]) => tl.set(prev, {opacity: o}, d));
+    [[0, .7], [.06, .1], [.12, 1], [.2, .4], [.28, 1]].forEach(([d, o]) => tl.set(next, {opacity: o}, tIn + d));
+  } else if (kind === 'focus') {
+    tl.to(prev, {scale: .96, opacity: 0, filter: 'blur(12px)', duration: .55, ease: 'power2.in'}, 0)
+      .fromTo(next, {scale: 1.04, filter: 'blur(14px)'}, {scale: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out', onComplete: () => gsap.set(next, {clearProps: 'filter'})}, tIn);
   }
-}
-
-// ---------------- seven-segment page counter ----------------
-const DIG = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
-function seg(n) {
-  const s = String(n).padStart(2, '0');
-  $$('#pg .sg').forEach(p => { const on = DIG[+s[+p.dataset.d]].includes(p.dataset.s); p.classList.toggle('on', on); });
 }
 
 // ---------------- navigation ----------------
 let cur = -1, master = null;
-const bar = $('#bar'), notes = $('#notes'), scv = $('#scv');
+const notes = $('#notes'), ledEls = $$('#leds i');
 function go(i, first = false) {
   i = Math.max(0, Math.min(N - 1, i));
   if (i === cur) return;
@@ -402,13 +424,15 @@ function go(i, first = false) {
   if (first) { C.power = 0; gsap.to(C, {power: 1, duration: .9, delay: 1.0, ease: 'steps(6)'}); }
   const dir = prev && slides.indexOf(prev) > i ? -1 : 1;
   const tIn = prev ? .55 : .3;
-  if (prev) { master.add(buildOut(prev), 0); transition(master, TR[dir > 0 ? i : slides.indexOf(prev)] || 'rise', prev, next, dir, tIn); }
-  master.call(() => { if (prev) { prev.classList.remove('on'); resetSlide(prev); gsap.set(prev, {clearProps: 'transform,opacity,filter,clipPath'}); } next.classList.add('on'); }, null, tIn);
+  if (prev) { master.add(buildOut(prev), 0); transition(master, TR[dir > 0 ? i : slides.indexOf(prev)] || 'shift', prev, next, dir, tIn); }
+  master.call(() => {
+    if (prev) { prev.classList.remove('on'); resetSlide(prev); gsap.set(prev, {clearProps: 'transform,opacity,filter,clipPath'}); prev.style.webkitMaskImage = prev.style.maskImage = ''; }
+    next.classList.add('on');
+    stage.style.setProperty('--c', next.dataset.c);
+    stage.classList.remove('tall', 'side', 'full', 'title'); if (next.dataset.v) stage.classList.add(next.dataset.v);
+    ledEls.forEach((l, n) => { l.classList.toggle('past', n < i); l.classList.toggle('cur', n === i); });
+  }, null, tIn);
   master.add(buildIn(next), tIn);
-  // page number flickers to the new value like a real display
-  master.call(() => seg(i + 1), null, tIn).fromTo('#pg svg', {opacity: .2}, {opacity: 1, duration: .3, ease: 'steps(3)'}, tIn);
-  master.call(() => { scv.textContent = next.dataset.scale; }, null, tIn).fromTo('#scale .rl', {scaleX: .2, transformOrigin: '100% 50%'}, {scaleX: 1, duration: .9, ease: 'expo.out'}, tIn);
-  gsap.to(bar, {scaleX: (i + 1) / N, duration: 1.2, ease: 'expo.inOut'});
   showNotes();
 }
 function showNotes() {
@@ -474,7 +498,7 @@ document.addEventListener('visibilitychange', () => { keepAwake(); if (document.
 gsap.ticker.lagSmoothing(0);
 let last = performance.now();
 gsap.ticker.add(() => { const now = performance.now(); const dt = Math.min((now - last) / 1000, .05); last = now; if (world) drawFrame(now / 1000, dt); });
-window.__snap = () => { renderer.render(scene, cam); return canvas.toDataURL('image/png'); };
+window.__snap = () => { composer.render(); return canvas.toDataURL('image/png'); };
 window.__go = go; window.__C = C; window.__groups = groups; window.__gsap = gsap; window.__scene = scene;
 document.fonts.ready.then(() => { loadModel(); }).then(() => {
   prepSplits();

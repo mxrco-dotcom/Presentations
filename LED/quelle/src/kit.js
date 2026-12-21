@@ -58,7 +58,7 @@ export function glowTex(col) {
   });
 }
 export function glow(name, col, parent, pos, size, op = .9) {
-  const m = new THREE.SpriteMaterial({map: glowTex(col), transparent: true, depthWrite: false, opacity: op});
+  const m = new THREE.SpriteMaterial({map: glowTex(col), transparent: true, depthWrite: false, opacity: op, blending: THREE.AdditiveBlending});
   m.name = 'glow' + col; const s = new THREE.Sprite(m); s.name = name; s.position.set(...pos); s.scale.set(size, size, 1);
   s.userData.nobox = true; s.userData.op0 = op; parent.add(s); return s;
 }

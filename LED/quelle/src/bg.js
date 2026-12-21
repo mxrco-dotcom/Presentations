@@ -17,49 +17,49 @@ const free = (x, z, pad = 0) => !ZONES.some(([a, b, c, d]) => x > a - pad && x <
 
 function pcbTexture() {
   return tex(2048, 2048, (c, w, h) => {
-    c.fillStyle = '#F1F2EE'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#0D1018'; c.fillRect(0, 0, w, h);
     // faint glass-fibre weave
-    c.globalAlpha = .05; c.fillStyle = '#9aa3a0';
+    c.globalAlpha = .06; c.fillStyle = '#3a4560';
     for (let y = 0; y < h; y += 6) c.fillRect(0, y, w, 1);
     for (let x = 0; x < w; x += 6) c.fillRect(x, 0, 1, h);
     c.globalAlpha = 1;
     // copper traces under the white solder mask (soft gold) — 45° routing
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (let i = 0; i < 260; i++) {
-      c.strokeStyle = rnd() < .8 ? 'rgba(201,164,74,.55)' : 'rgba(36,51,255,.18)'; c.lineWidth = rnd() < .85 ? 3 + rnd() * 3 : 10;
+      c.strokeStyle = rnd() < .8 ? 'rgba(190,132,64,.42)' : 'rgba(91,123,255,.35)'; c.lineWidth = rnd() < .85 ? 3 + rnd() * 3 : 10;
       let x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y);
       for (let k = 0; k < 4; k++) { const d = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1]][Math.floor(rnd() * 6)]; const L = 40 + rnd() * 260; x += d[0] * L; y += d[1] * L; c.lineTo(x, y); }
       c.stroke();
-      c.fillStyle = 'rgba(201,164,74,.8)'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
+      c.fillStyle = 'rgba(214,160,80,.75)'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
     }
     // pads and silkscreen labels
-    c.font = '600 22px monospace'; c.fillStyle = 'rgba(17,19,24,.38)';
+    c.font = '600 22px monospace'; c.fillStyle = 'rgba(235,240,255,.32)';
     const names = ['R', 'C', 'D', 'U', 'LED', 'Q', 'L', 'J'];
     for (let i = 0; i < 160; i++) { const x = rnd() * w, y = rnd() * h; c.fillText(names[Math.floor(rnd() * names.length)] + Math.floor(1 + rnd() * 99), x, y);
-      if (rnd() < .4) { c.strokeStyle = 'rgba(17,19,24,.3)'; c.lineWidth = 2; c.strokeRect(x - 6, y + 8, 40 + rnd() * 60, 24 + rnd() * 30); } }
-    c.fillStyle = 'rgba(201,164,74,.7)';
+      if (rnd() < .4) { c.strokeStyle = 'rgba(235,240,255,.22)'; c.lineWidth = 2; c.strokeRect(x - 6, y + 8, 40 + rnd() * 60, 24 + rnd() * 30); } }
+    c.fillStyle = 'rgba(214,160,80,.6)';
     for (let i = 0; i < 400; i++) { const x = rnd() * w, y = rnd() * h; c.fillRect(x, y, 10 + rnd() * 8, 6 + rnd() * 6); }
   }, [5, 5]);
 }
 
 export function buildWorld(world, U) {
-  mat('pcb', {color: 0xffffff, roughness: .62, map: pcbTexture()});
-  mat('pcbEdge', {color: 0xE6E2D2, roughness: .7});
+  mat('pcb', {color: 0xffffff, roughness: .5, metalness: .1, map: pcbTexture()});
+  mat('pcbEdge', {color: 0x1A1F2B, roughness: .7});
   mat('smdBlack', {color: 0x22252B, roughness: .45});
   mat('capTan', {color: 0xC8AE84, roughness: .55});
   mat('icBody', {color: 0x1D1F24, roughness: .55});
   mat('icPin', {color: 0xD3D7DD, metalness: 1, roughness: .25});
   mat('elAlu', {color: 0xDADDE2, metalness: .9, roughness: .3});
-  mat('elSleeve', {color: 0xffffff, roughness: .4});
+  mat('elSleeve', {color: 0x22326E, roughness: .4});
   mat('via', {color: 0xD8C07A, metalness: 1, roughness: .3});
   mat('header', {color: 0x18191D, roughness: .5});
   mat('ledLit', {color: 0xffffff, toneMapped: false});
-  mat('ledOff', {color: 0xE9EAE6, roughness: .35});
-  mat('matrixFrame', {color: 0xF7F7F4, roughness: .5});
-  mat('matrixBoard', {color: 0xE2E4E8, roughness: .7});
-  mat('ringBoard', {color: 0xF4F4F1, roughness: .5});
-  mat('stripBase', {color: 0xF4F4F1, roughness: .4});
-  mat('segOff', {color: 0x2A2C31, roughness: .5});
+  mat('ledOff', {color: 0x1E222C, roughness: .35});
+  mat('matrixFrame', {color: 0x171B24, roughness: .45, metalness: .3});
+  mat('matrixBoard', {color: 0x07080C, roughness: .7});
+  mat('ringBoard', {color: 0x121620, roughness: .5});
+  mat('stripBase', {color: 0x161A22, roughness: .4});
+  mat('segOff', {color: 0x101217, roughness: .5});
   mat('xtal', {color: 0xE3E6EA, metalness: 1, roughness: .2});
   mat('usb', {color: 0xC9CED6, metalness: 1, roughness: .28});
   // basic materials keep a slightly different name for the lit LEDs
