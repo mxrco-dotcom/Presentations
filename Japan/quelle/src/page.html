@@ -55,11 +55,10 @@ footer{position:absolute;left:calc(-1*var(--ex));right:calc(-1*var(--ex));bottom
 .part .num small{font:700 40px/1 var(--b);color:var(--mut);letter-spacing:.02em;margin-right:14px;vertical-align:middle}
 .part .num u{text-decoration:none;font-size:.5em;letter-spacing:0;margin-left:10px}
 .part .cap{left:330px;top:664px;width:820px}
-.cmp{position:absolute;left:330px;top:772px;width:820px;height:160px;display:flex;align-items:center;gap:32px}
+.cmp{position:absolute;left:330px;top:772px;width:860px;height:160px;display:flex;align-items:center;gap:32px}
 .cmp .ic{width:150px;height:150px;flex:none;display:grid;place-items:center;position:relative}
 .cmp .ic:before{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 0 2px var(--line)}
 .cmp .ic svg{width:104px;height:104px;position:relative;overflow:visible}
-.cmp small{display:block;font:700 17px/1 var(--b);letter-spacing:.3em;color:var(--mut);margin-bottom:14px}
 .cmp b{display:block;font:900 60px/1.05 var(--h)}
 svg .s{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 svg .sr{fill:none;stroke:var(--acc);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
@@ -107,10 +106,9 @@ svg .sr{fill:none;stroke:var(--acc);stroke-width:3.4;stroke-linecap:round;stroke
 #s13 li{font:500 20px/1.25 var(--b);padding:7px 0 7px 36px;position:relative;border-bottom:1px solid var(--line)}
 #s13 li:before{content:'';position:absolute;left:0;top:14px;width:14px;height:14px;background:var(--acc);transform:rotate(45deg)}
 #s13 li span{color:var(--mut)}
-/* brush wipe */
-#brush{position:absolute;inset:calc(-1*var(--ey)) calc(-1*var(--ex));pointer-events:none;z-index:8;overflow:hidden}
-#brush svg{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible}
-#brush .b1{fill:var(--ink)}
+/* page-turn sheet (light washi paper) */
+#sheet{position:absolute;inset:calc(-1*var(--ey)) calc(-1*var(--ex));pointer-events:none;z-index:8;visibility:hidden;background-color:var(--paper);background-size:512px 512px;filter:drop-shadow(0 -18px 30px rgba(60,45,30,.16)) drop-shadow(0 18px 30px rgba(60,45,30,.16))}
+#sheet i{position:absolute;left:0;right:0;height:3px;background:var(--acc);opacity:.85}
 /* notes */
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:rgba(24,24,28,.96);color:#F4F0E8;padding:22px 28px 70px;font:500 19px/1.55 var(--b);z-index:19;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);-webkit-user-select:text;user-select:text}
 #notes.on{transform:none}
@@ -134,7 +132,7 @@ svg .sr{fill:none;stroke:var(--acc);stroke-width:3.4;stroke-linecap:round;stroke
 __SLIDES__
   <div id="pg"><b>01</b></div>
   <footer><div id="bar"></div></footer>
-  <div id="brush"><svg viewBox="0 0 1 1"><g class="stroke"><path class="b2"/></g><g class="stroke"><path class="b1"/></g></svg></div>
+  <div id="sheet"><i style="top:18%"></i></div>
 </div>
 <div id="notes"></div>
 <script>window.__NOTES = __NOTESJSON__;</script>
