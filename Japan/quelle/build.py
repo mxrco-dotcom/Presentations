@@ -34,20 +34,20 @@ rows = ''.join(f'<div class="ag a-row" style="top:{240 + n * 82}px"><i style="co
 S.append(sec(1, 'agenda', f'<div class="kick a-wipe">Gliederung</div>{rows}'))
 # 3-9 topic slides
 PART = [
- (2, 'lage', '01 — Lage', 'Inselstaat', cnt(14125, 'sp'), 'Inseln, neu gezählt im Jahr 2023', 'pearls', 'ICH VERGLEICHE ES MIT', 'einer Perlenkette'),
- (3, 'fuji', '02 — Vulkan', 'Fuji', cnt(3776, 'sp') + '<u>m</u>', 'der höchste Berg Japans', 'giant', 'ICH VERGLEICHE IHN MIT', 'einem schlafenden Riesen'),
- (4, 'quake', '03 — Natur', 'Erdbeben', cnt(4), 'Erdplatten treffen sich unter Japan', 'puzzle', 'ICH VERGLEICHE ES MIT', 'vier Puzzleteilen'),
- (5, 'tokyo', '04 — Hauptstadt', 'Tokio', cnt(14) + '<u>Mio.</u>', 'Menschen, mehr als in ganz Bayern', 'ant', 'ICH VERGLEICHE ES MIT', 'einem Ameisenhaufen'),
- (6, 'train', '05 — Technik', 'Shinkansen', cnt(320) + '<u>km/h</u>', 'so schnell fährt er heute, seit 1964', 'arrow', 'ICH VERGLEICHE IHN MIT', 'einem Pfeil'),
- (7, 'temple', '06 — Religion', 'Schreine', '<small>über</small>' + cnt(100000, 'sp'), 'Schreine im ganzen Land', 'door', 'DAS TORII IST WIE', 'eine Tür zwischen zwei Welten'),
- (8, 'rice', '07 — Essen', 'Reis', cnt(53) + '<u>kg</u>', 'isst ein Mensch in Japan pro Jahr', 'person', 'SO SCHWER WIE', 'ein Schüler aus unserer Klasse'),
+ (2, 'lage', '01 — Lage', 'Inselstaat', cnt(14125, 'sp'), 'Inseln, neu gezählt im Jahr 2023', 'pearls', '', 'wie eine Perlenkette'),
+ (3, 'fuji', '02 — Vulkan', 'Fuji', cnt(3776, 'sp') + '<u>m</u>', 'der höchste Berg Japans', 'giant', '', 'wie ein schlafender Riese'),
+ (4, 'quake', '03 — Natur', 'Erdbeben', cnt(4), 'Erdplatten treffen sich unter Japan', 'puzzle', '', 'wie vier Puzzleteile'),
+ (5, 'tokyo', '04 — Hauptstadt', 'Tokio', cnt(14) + '<u>Mio.</u>', 'Menschen, mehr als in ganz Bayern', 'ant', '', 'wie ein Ameisenhaufen'),
+ (6, 'train', '05 — Technik', 'Shinkansen', cnt(320) + '<u>km/h</u>', 'so schnell fährt er heute, seit 1964', 'arrow', '', 'schnell wie ein Pfeil'),
+ (7, 'temple', '06 — Religion', 'Schreine', '<small>über</small>' + cnt(100000, 'sp'), 'Schreine im ganzen Land', 'door', '', 'Torii: eine Tür zwischen zwei Welten'),
+ (8, 'rice', '07 — Essen', 'Reis', cnt(53) + '<u>kg</u>', 'isst ein Mensch in Japan pro Jahr', 'person', '', 'so schwer wie ein Schüler'),
 ]
 for i, sc, kick, t, num, cap, ic, small, word in PART:
     S.append(sec(i, sc, f'''<div class="kick a-wipe">{kick}</div>
     <div class="h t a-split">{t}</div>
     <div class="num a-up">{num}</div>
     <div class="cap a-up">{cap}</div>
-    <div class="cmp"><div class="ic a-ic">{svg(ic)}</div><div><small class="a-up">{small}</small><b class="a-split">{word}</b></div></div>''', 'part'))
+    <div class="cmp"><div class="ic a-ic">{svg(ic)}</div><div><b class="a-split">{word}</b></div></div>''', 'part'))
 # 10 journey
 STOPS = [('東京', 'Tokio', 'Stadt'), ('富士', 'Fuji', 'Natur'), ('地震', 'Warnsystem', 'Technik'), ('京都', 'Kyoto', 'Tradition'), ('米', 'Mittagessen', 'Reis &amp; Sushi')]
 stops = ''.join(f'<div class="stop" style="left:{60 + n * 215}px"><div class="o">{k}</div><b>{a}</b><p>{b}</p></div>' for n, (k, a, b) in enumerate(STOPS))

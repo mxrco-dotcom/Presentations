@@ -95,13 +95,13 @@ const at = (lon, lat, y = 0) => { const [x, z] = P(lon, lat); return [x, y, z]; 
 const SC = {
   hero:   {tgt: [.08, 0, -.06], d: 3.5, az: 98, el: 56, dx: 470, focus: null},
   agenda: {tgt: [.08, 0, -.06], d: 3.7, az: 82, el: 64, dx: 560, focus: null},
-  lage:   {tgt: [.08, 0, -.05], d: 3.55, az: 90, el: 76, dx: 450, focus: null, calls: 'islands'},
+  lage:   {tgt: [.08, 0, -.05], d: 3.55, az: 90, el: 76, dx: 540, focus: null, calls: 'islands'},
   fuji:   {tgt: at(138.73, 35.36, .03), d: .36, az: 112, el: 15, dx: 440, focus: 'fuji'},
   quake:  {tgt: [.06, .0, -.02], d: 4.3, az: 96, el: 30, dx: 620, focus: null, lift: 1, split: 1, calls: 'plates'},
   tokyo:  {tgt: at(139.76, 35.7, .045), d: .42, az: 138, el: 16, dx: 450, focus: 'tokyo', calls: 'tokyo'},
   train:  {d: .13, az: 150, el: 12, dx: 560, dy: 60, focus: 'train', follow: 1},
   temple: {tgt: at(135.72, 35.33, .018), d: .26, az: 122, el: 22, dx: 450, focus: 'temple', calls: 'temple'},
-  rice:   {tgt: at(139.05, 37.75, .006), d: .24, az: 100, el: 32, dx: 450, focus: 'rice'},
+  rice:   {tgt: at(139.66, 37.5, .006), d: .27, az: 100, el: 32, dx: 450, focus: 'rice'},
   reise:  {d: .62, az: 150, el: 30, dx: 420, dy: -110, focus: null, follow: 1},
   fazit:  {tgt: [.08, 0, -.06], d: 3.9, az: 104, el: 58, dx: 600, focus: null},
   danke:  {tgt: [.08, 0, -.06], d: 3.5, az: 96, el: 52, dx: 470, focus: null, spin: 1},
@@ -128,7 +128,7 @@ function setScene(name, dur = 1.8) {
 // ---------------- callouts anchored to 3D points ----------------
 const CALLS = {
   islands: [['Hokkaido', at(142.8, 43.5, .02), [-150, -20]], ['Honshu', at(139.6, 37.6, .02), [110, 30]], ['Shikoku', at(133.5, 33.7, .01), [60, 90]], ['Kyushu', at(130.8, 32.6, .01), [-110, 60]]],
-  plates: [['Eurasische Platte', at(133.2, 37.2, -.04), [-60, -70]], ['Nordamerikanische Platte', at(141.6, 41.6, -.04), [-200, -80]], ['Pazifische Platte', at(144.6, 36.2, -.04), [-180, 70]], ['Philippinische Platte', at(136.5, 31.8, -.04), [90, 70]]],
+  plates: [['Eurasische Platte', at(133.2, 37.2, -.04), [-60, -70]], ['Nordamerikanische Platte', at(141.6, 41.6, -.04), [-200, -80]], ['Pazifische Platte', at(143.4, 33.6, -.04), [-40, -150]], ['Philippinische Platte', at(136.5, 31.8, -.04), [90, 70]]],
   tokyo: [['Tokyo Skytree · 634 m', null, [70, -70], 'sky']],
   temple: [['Torii', null, [-90, -60], 'torii'], ['Pagode', null, [80, -70], 'pagoda']],
 };
@@ -150,7 +150,7 @@ function showCalls(key) {
     gsap.set(el, {opacity: 1});
     gsap.fromTo(c.dot, {scale: 0}, {scale: 1, duration: .5, ease: 'back.out(2.4)', delay: d});
     gsap.fromTo(c, {k: 0}, {k: 1, duration: .7, ease: 'power2.inOut', delay: d + .15});
-    gsap.fromTo(c.lab, {clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0% 0 0)', duration: .7, ease: 'expo.out', delay: d + .6});
+    gsap.fromTo(c.lab, {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .7, ease: 'expo.out', delay: d + .6});
   });
 }
 function drawCalls() {
@@ -182,7 +182,7 @@ const camT = new THREE.Vector3(), camP = new THREE.Vector3();
 function drawFrame(t, dt) {
   if (C.spin) C.az += C.spin * dt * 4;
   if (trainAuto) { trainU += dt * .018 * (curScene === 'train' ? .35 : 1); if (trainU > .97) trainU = .02; }
-  placeTrain(trainU);
+  placeTrain(trainU); if (world.userData.tick) world.userData.tick(t);
   // camera target (optionally following the train)
   camT.set(C.tx, C.ty, C.tz);
   if (C.follow > 0) { const p = T.curve.getPointAt(Math.min(trainU, 1)); camT.lerp(p, C.follow); }
@@ -241,16 +241,16 @@ function buildIn(s) {
     const c = el.classList;
     if (c.contains('a-kanji')) {
       const ch = $$('.kc', el);
-      tl.fromTo(ch, {clipPath: 'inset(0 0 100% 0)', y: -24, scale: 1.08}, {clipPath: 'inset(0 0 0% 0)', y: 0, scale: 1, duration: 1.1, ease: 'expo.out', stagger: .14}, t);
+      tl.fromTo(ch, {clipPath: 'inset(-20% -10% 100% -10%)', y: -24, scale: 1.08}, {clipPath: 'inset(-20% -10% -20% -10%)', y: 0, scale: 1, duration: 1.1, ease: 'expo.out', stagger: .14}, t);
       const sm = $('small', el); if (sm) tl.fromTo(sm, {opacity: 0, x: -14}, {opacity: 1, x: 0, duration: .8, ease: 'expo.out'}, t + .4);
       t += .1;
     }
-    else if (c.contains('a-wipe')) { tl.fromTo(el, {clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0% 0 0)', duration: .8, ease: 'expo.out'}, t); t += .08; }
+    else if (c.contains('a-wipe')) { tl.fromTo(el, {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .8, ease: 'expo.out'}, t); t += .08; }
     else if (c.contains('a-split')) { const sp = splits.get(el); const n = sp.chars.length;
-      tl.fromTo(sp.chars, {yPercent: 110, rotate: 4}, {yPercent: 0, rotate: 0, duration: 1.05, ease: 'expo.out', stagger: Math.min(.035, .5 / n)}, t); t += .14; }
+      tl.fromTo(sp.chars, {yPercent: 145, rotate: 4}, {yPercent: 0, rotate: 0, duration: 1.05, ease: 'expo.out', stagger: Math.min(.035, .5 / n)}, t); t += .14; }
     else if (c.contains('a-up')) { tl.fromTo(el, {y: 40, opacity: 0}, {y: 0, opacity: 1, duration: .9, ease: 'expo.out'}, t); counts(tl, el, t); t += .1; }
     else if (c.contains('a-row')) { tl.fromTo(el.children[0], {y: 30, opacity: 0}, {y: 0, opacity: 1, duration: .8, ease: 'expo.out'}, t)
-        .fromTo(el.children[1], {clipPath: 'inset(0 100% 0 0)'}, {clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'expo.out'}, t + .06)
+        .fromTo(el.children[1], {clipPath: 'inset(-30% 100% -40% -6%)'}, {clipPath: 'inset(-30% -6% -40% -6%)', duration: .9, ease: 'expo.out'}, t + .06)
         .fromTo($('.ln', el), {scaleX: 0}, {scaleX: 1, duration: 1.1, ease: 'expo.inOut'}, t)
         .fromTo($('em', el), {opacity: 0, x: -16}, {opacity: 1, x: 0, duration: .7, ease: 'expo.out'}, t + .3);
       t += .08; }
@@ -292,29 +292,32 @@ function buildOut(s) {
 }
 function resetSlide(s) { gsap.set($$('[class*="a-"], .a-kanji .kc', s), {clearProps: 'opacity,transform,clipPath,filter'}); }
 
-// ---------------- signature transition: sumi brush stroke ----------------
-function brush(acc) {
-  $('#brush .b2').setAttribute('fill', acc);
-  gsap.fromTo('#brush .stroke', {x: -2900}, {x: 3100, duration: 1.2, ease: 'power3.inOut', stagger: .09, overwrite: 'auto'});
+// ---------------- transitions: a different one for every slide ----------------
+// rise = scroll up · side = look sideways · zoom = step through · flip = page tilts away · sheet = washi page turns over
+const TR = ['', 'rise', 'side', 'zoom', 'flip', 'sheet', 'side', 'rise', 'zoom', 'sheet', 'flip', 'rise', 'side'];
+const sheet = $('#sheet');
+function transition(tl, kind, prev, next, dir, tIn) {
   gsap.fromTo(C, {gust: 1}, {gust: 0, duration: 2.2, ease: 'power2.out'});
-}
-function makeBrush() {
-  // organic sumi brush stroke: ragged edges, rounded head, dry-brush streaks (kasure) at the tail
-  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const shape = (w, h, skew) => {
-    const n = 60, top = [], bot = [];
-    for (let i = 0; i <= n; i++) { const t = i / n, x = t * w, bulge = Math.sin(t * Math.PI) * 40;
-      top.push([x + skew, -h / 2 - bulge + (rnd() - .5) * 70 + Math.sin(i * .9) * 26]);
-      bot.push([x - skew, h / 2 + bulge + (rnd() - .5) * 70 + Math.cos(i * .6) * 30]); }
-    const head = []; for (let i = 1; i < 12; i++) { const a = -Math.PI / 2 + i / 12 * Math.PI, sn = Math.sin(a);
-      head.push([w + Math.cos(a) * 160 + (rnd() - .5) * 30 - sn * skew, sn * h / 2]); }
-    const tail = []; for (let i = 0; i < 22; i++) { const f = (i + .5) / 22; tail.push([-(rnd() ** 2) * 260 - 10 - skew * (1 - 2 * f), h / 2 - (i + rnd()) * h / 22]); }
-    const P = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
-    return 'M' + P(top) + 'L' + P(head) + 'L' + P(bot.reverse()) + 'L' + P(tail) + 'Z'; };
-  const streaks = (h, skew) => { let d = ''; for (let i = 0; i < 46; i++) { const t = rnd(), y = -h / 2 + t * h, x0 = -320 - rnd() * 520 - skew * (1 - 2 * t), l = 160 + rnd() * 460, th = 2 + rnd() * 10;
-      d += `M${x0.toFixed(1)},${y.toFixed(1)}l${l.toFixed(1)},${(-th * .3).toFixed(1)}l0,${th.toFixed(1)}l${(-l).toFixed(1)},${(th * .2).toFixed(1)}Z`; } return d; };
-  $('#brush .b1').setAttribute('d', shape(1500, 1500, 300) + streaks(1500, 300));
-  $('#brush .b2').setAttribute('d', shape(820, 1500, 300) + streaks(1500, 300));
+  const k = dir;
+  if (kind === 'rise') {
+    tl.to(prev, {y: -220 * k, opacity: 0, duration: .55, ease: 'power2.in'}, 0)
+      .fromTo(next, {y: 240 * k}, {y: 0, duration: 1.1, ease: 'expo.out'}, tIn);
+  } else if (kind === 'side') {
+    tl.to(prev, {x: -420 * k, opacity: 0, duration: .55, ease: 'power2.in'}, 0)
+      .fromTo(next, {x: 460 * k}, {x: 0, duration: 1.1, ease: 'expo.out'}, tIn);
+  } else if (kind === 'zoom') {
+    tl.to(prev, {scale: 1.18, opacity: 0, filter: 'blur(10px)', transformOrigin: '30% 50%', duration: .55, ease: 'power2.in'}, 0)
+      .fromTo(next, {scale: .9, filter: 'blur(8px)', transformOrigin: '30% 50%'}, {scale: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out'}, tIn);
+  } else if (kind === 'flip') {
+    tl.to(prev, {rotationX: 38 * k, y: -120 * k, opacity: 0, transformPerspective: 1800, transformOrigin: '50% 0%', duration: .55, ease: 'power2.in'}, 0)
+      .fromTo(next, {rotationX: -34 * k, y: 140 * k, transformPerspective: 1800, transformOrigin: '50% 100%'}, {rotationX: 0, y: 0, duration: 1.15, ease: 'expo.out'}, tIn);
+  } else if (kind === 'sheet') {
+    sheet.style.backgroundImage = $('#bg').style.backgroundImage;
+    tl.set(sheet, {visibility: 'visible', yPercent: 112 * k, rotation: 2.5 * k}, 0)
+      .to(sheet, {yPercent: 0, rotation: 0, duration: .55, ease: 'power3.in'}, 0)
+      .to(sheet, {yPercent: -112 * k, rotation: -2 * k, duration: .7, ease: 'power3.out'}, tIn + .02)
+      .set(sheet, {visibility: 'hidden'}, tIn + .75);
+  }
 }
 
 // ---------------- navigation ----------------
@@ -330,10 +333,11 @@ function go(i, first = false) {
   master = gsap.timeline();
   setScene(next.dataset.scene, first ? 2.6 : 1.8);
   if (first) popUp();
-  if (prev) { master.add(buildOut(prev), 0); master.call(() => brush(acc), null, .1); }
+  const dir = prev && slides.indexOf(prev) > i ? -1 : 1;
+  if (prev) { master.add(buildOut(prev), 0); transition(master, TR[dir > 0 ? i : slides.indexOf(prev)] || 'rise', prev, next, dir, .55); }
   master.to(stage, {'--acc': acc, duration: .6, ease: 'none'}, prev ? .45 : 0);
   const tIn = prev ? .55 : .3;
-  master.call(() => { if (prev) { prev.classList.remove('on'); resetSlide(prev); } next.classList.add('on'); }, null, tIn);
+  master.call(() => { if (prev) { prev.classList.remove('on'); resetSlide(prev); gsap.set(prev, {clearProps: 'transform,opacity,filter'}); } next.classList.add('on'); }, null, tIn);
   master.add(buildIn(next), tIn);
   // hanko seal stamps the page number
   master.call(() => { pg.textContent = String(i + 1).padStart(2, '0'); }, null, tIn);
@@ -420,7 +424,7 @@ let last = performance.now();
 gsap.ticker.add(() => { const now = performance.now(); const dt = Math.min((now - last) / 1000, .05); last = now; if (world) drawFrame(now / 1000, dt); });
 window.__snap = () => { renderer.render(scene, cam); return canvas.toDataURL('image/png'); };
 window.__go = go; window.__C = C; window.__groups = groups; window.__gsap = gsap;
-document.fonts.ready.then(() => { makeBrush(); gsap.set('#brush .stroke', {x: -3000}); loadModel(); }).then(() => {
+document.fonts.ready.then(() => { loadModel(); }).then(() => {
   prepSplits();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   go(0, true);
